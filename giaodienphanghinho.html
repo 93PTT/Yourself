@@ -242,10 +242,11 @@ body{
 	.button-2.active{
   		background: orange;
   		color: white;}
-	.button-delete-current{background: #ff6b6b;color: white;font-size:17px!important}
 	.word-actions{position:absolute;left:15px;right:15px;bottom:15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;gap:10px}
 	.word-actions button{width:100%;height:40px;border:none;outline:none;padding:6px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#6bc5ff;font-size:14px;font-weight:600;color:#555;box-shadow:0 8px 20px rgba(0,0,0,0.38);cursor:pointer;transition:0.2s}
 	.word-actions button:hover{background:orange}
+	.word-actions .button-delete-current{background:#ff6b6b;color:white}
+	.word-actions .button-delete-current:hover{background:#ff4d4f}
 	.word-actions button:active{transform:scale(0.95)}
 	.word-actions button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 	.confirm-overlay{position:fixed;inset:0;display:none;justify-content:center;align-items:center;background:rgba(0,0,0,0.3);z-index:999}
@@ -255,6 +256,10 @@ body{
 	.confirm-cancel{background:gainsboro;color:#555}
 	.confirm-delete{background:#ff6b6b;color:white}
 	.batch-move{background:#6bc5ff;color:#555}
+	.move-picker-box{width:280px;max-width:calc(100vw - 32px);min-width:0;max-height:min(400px,calc(100dvh - 32px));box-sizing:border-box;padding:15px;border-radius:20px;display:flex;flex-direction:column}
+	.move-picker-lists{overflow-y:auto;margin-top:12px}
+	.move-picker-item{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border:0;border-radius:12px;background:#f1f1f1;color:#555;font-size:15px;font-weight:600;cursor:pointer}
+	.move-picker-item:hover{background:#ddd}
 	@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
 	@media (max-width:480px){
 		.app-container{justify-content:center;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -280,7 +285,6 @@ body{
 			<div class="grid-2">
     				<button id="btnAnh" class="button-2 active" onclick="showEnglish()">Anh</button>
 				<button id="btnViet" class="button-2" onclick="showVietnamese()">Việt</button>
-				<button class="button-2 button-delete-current" title="Xóa từ hoặc câu này" onclick="deleteCurrentItem()">Xóa</button>
 			</div>
 			<div class="box box-3" id="btnO3">Từ còn lại</div>
 			</div>
@@ -288,9 +292,9 @@ body{
 			<div class="box box-2" id="btnO2">Ô 2</div>
 			<div class="box box-4" id="btnO4">Phiên âm</div>
 		<div class="word-actions">
-			<button type="button" data-category="Chưa thuộc">Chưa thuộc</button>
-			<button type="button" data-category="Đã thuộc">Đã thuộc</button>
-			<button type="button" data-category="Không học">Không học</button>
+			<button type="button" class="button-delete-current" onclick="deleteCurrentItem()">Xóa từ</button>
+			<button type="button" onclick="openMovePicker('word')">Di chuyển từ</button>
+			<button type="button" onclick="openMovePicker('list')">Di chuyển danh sách</button>
 		</div>
 		</div>
 
@@ -309,16 +313,11 @@ body{
 			</div>
 		</div>
 	</div>
-	<div class="confirm-overlay" id="batchActionOverlay">
-		<div class="confirm-box">
-			<div id="batchActionTitle">Thao tác với tất cả mục</div>
-			<div class="confirm-actions batch-actions">
-				<button class="confirm-delete" id="batchDeleteButton" type="button">Xóa tất cả</button>
-				<button class="batch-move" id="batchMoveButton" type="button">Di chuyển tất cả</button>
-			</div>
-			<div class="confirm-actions">
-				<button class="confirm-cancel" id="batchCancelButton" type="button">Hủy</button>
-			</div>
+	<div class="confirm-overlay" id="movePickerOverlay" onclick="if(event.target===this)closeMovePicker()">
+		<div class="confirm-box move-picker-box">
+			<div id="movePickerTitle">Chọn danh sách</div>
+			<div id="movePickerLists" class="move-picker-lists"></div>
+			<div class="confirm-actions"><button class="confirm-cancel" type="button" onclick="closeMovePicker()">Hủy</button></div>
 		</div>
 	</div>
 
@@ -337,55 +336,65 @@ let currentIndex = 0;
 let mode = 'en';
 let showAnswer = false;
 let renderVersion = 0;
-let batchMoveTarget = null;
+let moveAction = null;
 
-function setupLongPressActions(){
-	const holdDelay = 600;
-	document.querySelectorAll('.word-actions button[data-category]').forEach(button=>{
-		let holdTimer = null;
-		let suppressClick = false;
+function getNormalizedLists(){
+	let lists=[];
+	try{lists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
+	if(!Array.isArray(lists))lists=[];
+	const names=selectedKind==='sentence'?['Câu mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa']:['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa'];
+	const fixed=names.map(name=>{const found=lists.find(list=>list.name===name);return {name,words:Array.isArray(found?.words)?found.words:[]};});
+	lists.filter(list=>!names.includes(list.name)&&!(selectedKind==='sentence'&&list.name==='Từ mới')).forEach(list=>{if(Array.isArray(list.words))fixed[0].words.push(...list.words);});
+	return fixed;
+}
 
-		button.addEventListener('pointerdown',()=>{
-			holdTimer = setTimeout(()=>{
-				suppressClick = true;
-				const category = button.dataset.category;
-				const target = category === 'Đã thuộc' ? 'Chưa thuộc' : category === 'Chưa thuộc' ? 'Đã thuộc' : 'Không học';
-				openBatchActionDialog(target);
-			},holdDelay);
-		});
-		const clearHold = ()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};
-		button.addEventListener('pointerup',clearHold);
-		button.addEventListener('pointerleave',clearHold);
-		button.addEventListener('pointercancel',clearHold);
-		button.addEventListener('contextmenu',event=>event.preventDefault());
-		button.addEventListener('click',event=>{
-			if(suppressClick){
-				event.preventDefault();
-				event.stopImmediatePropagation();
-				suppressClick = false;
-				return;
-			}
-			moveCurrentWord(button.dataset.category);
-		});
+function openMovePicker(action){
+	if(!currentList.length)return;
+	moveAction=action;
+	const unit=selectedKind==='sentence'?'câu':'từ';
+	document.getElementById('movePickerTitle').innerText=action==='word'?`Di chuyển ${unit} đến danh sách`:`Di chuyển tất cả ${unit} trong danh sách đến`;
+	const container=document.getElementById('movePickerLists');
+	container.innerHTML='';
+	const sourceName=selectedList?.name||(selectedKind==='sentence'?'Câu mới':'Từ mới');
+	getNormalizedLists().forEach(list=>{
+		if(list.name===sourceName)return;
+		const button=document.createElement('button');
+		button.type='button';button.className='move-picker-item';
+		button.innerText=`${list.name} (${list.words.length})`;
+		button.onclick=()=>moveToList(list.name);
+		container.appendChild(button);
 	});
-	document.getElementById('batchDeleteButton').addEventListener('click',deleteAllCurrentItems);
-	document.getElementById('batchMoveButton').addEventListener('click',moveAllCurrentItems);
-	document.getElementById('batchCancelButton').addEventListener('click',closeBatchActionDialog);
+	document.getElementById('movePickerOverlay').style.display='flex';
 }
 
-function openBatchActionDialog(targetName){
-	if(!currentList.length) return;
-	batchMoveTarget = targetName;
-	const unit = selectedKind === 'sentence' ? 'câu' : 'từ';
-	document.getElementById('batchActionTitle').innerText = `Chọn thao tác với ${currentList.length} ${unit}`;
-	document.getElementById('batchDeleteButton').innerText = `Xóa tất cả ${unit}`;
-	document.getElementById('batchMoveButton').innerText = `Di chuyển tất cả đến ${targetName.toLowerCase()}`;
-	document.getElementById('batchActionOverlay').style.display = 'flex';
-}
+function closeMovePicker(){document.getElementById('movePickerOverlay').style.display='none';moveAction=null;}
 
-function closeBatchActionDialog(){
-	document.getElementById('batchActionOverlay').style.display = 'none';
-	batchMoveTarget = null;
+function moveToList(targetName){
+	if(!currentList.length||!moveAction)return;
+	const lists=getNormalizedLists();
+	const sourceName=selectedList?.name||(selectedKind==='sentence'?'Câu mới':'Từ mới');
+	const normalizedSourceName=selectedKind==='sentence'&&sourceName==='Từ mới'?'Câu mới':sourceName;
+	const source=lists.find(list=>list.name===normalizedSourceName);
+	const target=lists.find(list=>list.name===targetName);
+	if(!source||!target||source===target){closeMovePicker();return;}
+	if(moveAction==='word'){
+		const item=currentList[currentIndex];
+		const index=source.words.findIndex(entry=>entry.en===item.en&&entry.vi===item.vi);
+		if(index>=0)source.words.splice(index,1);
+		target.words.push(item);
+		currentList.splice(currentIndex,1);
+		if(currentIndex>=currentList.length)currentIndex=Math.max(0,currentList.length-1);
+		if(selectedList){selectedList.words=source.words;localStorage.setItem('selectedList',JSON.stringify(selectedList));}
+	}else{
+		target.words.push(...source.words);
+		source.words=[];
+		currentList.splice(0,currentList.length);
+		if(selectedList)selectedList.words=currentList;
+		localStorage.setItem('selectedList',JSON.stringify(selectedList));
+		currentIndex=0;
+	}
+	localStorage.setItem(storageKey,JSON.stringify(lists));
+	showAnswer=false;closeMovePicker();renderWord();
 }
 
 
@@ -549,73 +558,6 @@ async function renderWord(){
   	renderWord();
 	}
 
-	function moveCurrentWord(targetName){
-		if(!currentList.length) return;
-		const word=currentList[currentIndex];
-		let lists=[];try{lists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
-		const names=selectedKind==='sentence'?['Câu mới','Chưa thuộc','Đã thuộc','Không học']:['Từ mới','Chưa thuộc','Đã thuộc','Không học'];
-		const fixed=names.map(name=>{const found=lists.find(list=>list.name===name);return {name,words:Array.isArray(found?.words)?found.words:[]};});
-		const sourceName=selectedList?.name||(selectedKind==='sentence'?'Câu mới':'Từ mới');
-		if(sourceName===targetName) return;
-		const source=fixed.find(list=>list.name===sourceName);
-		const target=fixed.find(list=>list.name===targetName);
-		if(source){const i=source.words.findIndex(item=>item.en===word.en&&item.vi===word.vi);if(i>=0)source.words.splice(i,1);}
-		target.words.push(word);
-		localStorage.setItem(storageKey,JSON.stringify(fixed));
-		currentList.splice(currentIndex,1);
-		if(currentIndex>=currentList.length)currentIndex=Math.max(0,currentList.length-1);
-		showAnswer=false;renderWord();
-	}
-
-	function getNormalizedCategoryLists(){
-		let lists=[];
-		try{lists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
-		const names=selectedKind==='sentence'?['Câu mới','Chưa thuộc','Đã thuộc','Không học']:['Từ mới','Chưa thuộc','Đã thuộc','Không học'];
-		const fixed=names.map((name,i)=>{
-			const found=lists.find(list=>list.name===name)||(selectedKind==='sentence'&&i===0?lists.find(list=>list.name==='Từ mới'):null);
-			return {name,words:Array.isArray(found?.words)?[...found.words]:[]};
-		});
-		lists.filter(list=>!names.includes(list.name)&&!(selectedKind==='sentence'&&list.name==='Từ mới')).forEach(list=>{
-			if(Array.isArray(list.words))fixed[0].words.push(...list.words);
-		});
-		return fixed;
-	}
-
-	function finishBatchAction(){
-		currentList.splice(0,currentList.length);
-		selectedList.words=currentList;
-		localStorage.setItem('selectedList',JSON.stringify(selectedList));
-		currentIndex=0;
-		showAnswer=false;
-		closeBatchActionDialog();
-		renderWord();
-	}
-
-	function deleteAllCurrentItems(){
-		if(!currentList.length){closeBatchActionDialog();return;}
-		const lists=getNormalizedCategoryLists();
-		const sourceName=selectedList?.name||(selectedKind==='sentence'?'Câu mới':'Từ mới');
-		const normalizedSourceName=selectedKind==='sentence'&&sourceName==='Từ mới'?'Câu mới':sourceName;
-		const source=lists.find(list=>list.name===normalizedSourceName);
-		if(source)source.words=[];
-		localStorage.setItem(storageKey,JSON.stringify(lists));
-		finishBatchAction();
-	}
-
-	function moveAllCurrentItems(){
-		if(!currentList.length){closeBatchActionDialog();return;}
-		const lists=getNormalizedCategoryLists();
-		const sourceName=selectedList?.name||(selectedKind==='sentence'?'Câu mới':'Từ mới');
-		const normalizedSourceName=selectedKind==='sentence'&&sourceName==='Từ mới'?'Câu mới':sourceName;
-		const source=lists.find(list=>list.name===normalizedSourceName);
-		const target=lists.find(list=>list.name===batchMoveTarget);
-		if(!source||!target||source===target){closeBatchActionDialog();return;}
-		target.words.push(...source.words);
-		source.words=[];
-		localStorage.setItem(storageKey,JSON.stringify(lists));
-		finishBatchAction();
-	}
-
 	function deleteCurrentItem(){
 		if(!currentList.length) return;
 		const unit=selectedKind==='sentence'?'câu':'từ';
@@ -639,9 +581,6 @@ async function renderWord(){
 		if(currentIndex>=currentList.length)currentIndex=Math.max(0,currentList.length-1);
 		showAnswer=false;closeDeleteConfirm();renderWord();
 	}
-
-	setupLongPressActions();
-
 
 </script>
 </body>

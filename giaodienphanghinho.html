@@ -73,7 +73,7 @@ body{
 
 	.card-1{
 		width:350px;
-		height:520px;
+		height:455px;
 		margin:0 auto;
 		box-sizing:border-box;
 		border-radius:20px;
@@ -116,6 +116,10 @@ body{
 		justify-content:center;
 		box-shadow:0 8px 20px rgba(0,0,0,0.28);
 		text-align: center;}
+	#btnO1,#btnO2{flex-direction:column;gap:5px;white-space:normal}
+	.word-main-line{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:5px}
+	.word-pos{font-size:17px;font-weight:600;color:#e34b4b}
+	.word-example{font-size:14px;line-height:1.25;font-weight:500;color:#666}
 
 
 
@@ -159,7 +163,7 @@ body{
 		height:50px;
 		position:absolute;
 		left:75px;
-		bottom:75px;
+		bottom:5px;
 		margin:auto;
 		margin-top:0;
 		border-radius:10px;
@@ -242,13 +246,19 @@ body{
 	.button-2.active{
   		background: orange;
   		color: white;}
-	.word-actions{position:absolute;left:15px;right:15px;bottom:15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;gap:10px}
-	.word-actions button{width:100%;height:40px;border:none;outline:none;padding:6px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#6bc5ff;font-size:14px;font-weight:600;color:#555;box-shadow:0 8px 20px rgba(0,0,0,0.38);cursor:pointer;transition:0.2s}
-	.word-actions button:hover{background:orange}
-	.word-actions .button-delete-current{background:#ff6b6b;color:white}
-	.word-actions .button-delete-current:hover{background:#ff4d4f}
-	.word-actions button:active{transform:scale(0.95)}
-	.word-actions button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+	.word-actions{position:absolute;right:15px;bottom:8px;z-index:5}
+	.menu-toggle{width:44px;height:44px;border:0;padding:0;background:transparent;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;touch-action:manipulation}
+	.menu-toggle span{display:block;width:25px;height:3px;border-radius:3px;background:#555;box-shadow:0 1px 3px #0005;transition:transform .2s,opacity .2s}
+	.menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(8px) rotate(45deg)}
+	.menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+	.menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-8px) rotate(-45deg)}
+	.action-menu{position:absolute;right:0;bottom:52px;width:190px;padding:8px;background:rgba(255,255,255,.97);border-radius:14px;box-shadow:0 8px 24px #0005;display:none;flex-direction:column;gap:5px}
+	.action-menu.open{display:flex}
+	.action-menu button{width:100%;min-height:42px;border:0;border-radius:10px;padding:8px 12px;background:transparent;text-align:center;font-size:15px;font-weight:600;color:#555;cursor:pointer}
+	.action-menu button:hover{background:#eee}
+	.action-menu .menu-delete,.action-menu .menu-delete-word{color:#e34b4b}
+	.menu-backdrop{position:fixed;inset:0;display:none;z-index:4;pointer-events:none}
+	.menu-backdrop.open{display:block}
 	.confirm-overlay{position:fixed;inset:0;display:none;justify-content:center;align-items:center;background:rgba(0,0,0,0.3);z-index:999}
 	.confirm-box{padding:20px 24px;border-radius:15px;background:white;font-size:16px;font-weight:600;color:#555;box-shadow:0 10px 30px rgba(0,0,0,0.2);animation:pop 0.3s ease;text-align:center;min-width:260px}
 	.confirm-actions{display:flex;gap:10px;margin-top:18px}
@@ -263,7 +273,7 @@ body{
 	@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
 	@media (max-width:480px){
 		.app-container{justify-content:center;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-		.card-1{height:min(520px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 150px));min-height:420px;flex:0 1 auto}
+		.card-1{height:min(455px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 150px));min-height:420px;flex:0 1 auto}
 		.card-2{margin:16px auto 0;flex:0 0 60px}
 	}
 
@@ -292,9 +302,13 @@ body{
 			<div class="box box-2" id="btnO2">Ô 2</div>
 			<div class="box box-4" id="btnO4">Phiên âm</div>
 		<div class="word-actions">
-			<button type="button" class="button-delete-current" onclick="deleteCurrentItem()">Xóa từ</button>
-			<button type="button" onclick="openMovePicker('word')">Di chuyển từ</button>
-			<button type="button" onclick="openMovePicker('list')">Di chuyển danh sách</button>
+			<button type="button" class="menu-toggle" id="actionMenuToggle" aria-label="Mở chức năng" aria-expanded="false" onclick="toggleActionMenu()"><span></span><span></span><span></span></button>
+			<div class="action-menu" id="actionMenu">
+				<button type="button" onclick="closeActionMenu();openMovePicker('word')">Di chuyển từ</button>
+				<button type="button" onclick="closeActionMenu();openMovePicker('list')">Di chuyển danh sách</button>
+				<button type="button" class="menu-delete-word" onclick="closeActionMenu();deleteCurrentItem()">Xóa từ</button>
+				<button type="button" class="menu-delete" onclick="closeActionMenu();deleteCurrentList()">Xóa danh sách</button>
+			</div>
 		</div>
 		</div>
 
@@ -304,6 +318,7 @@ body{
     			<button class="button-1" onclick="nextWord()">Next</button>
 		</div>
 	</div>
+	<div class="menu-backdrop" id="menuBackdrop" onclick="closeActionMenu()"></div>
 	<div class="confirm-overlay" id="deleteConfirm">
 		<div class="confirm-box">
 			<div id="deleteConfirmText">Xóa mục này khỏi danh sách?</div>
@@ -337,6 +352,33 @@ let mode = 'en';
 let showAnswer = false;
 let renderVersion = 0;
 let moveAction = null;
+let deleteAction = 'word';
+
+function toggleActionMenu(){
+	const menu=document.getElementById('actionMenu');
+	const open=!menu.classList.contains('open');
+	menu.classList.toggle('open',open);
+	document.getElementById('menuBackdrop').classList.toggle('open',open);
+	document.getElementById('actionMenuToggle').setAttribute('aria-expanded',String(open));
+}
+function closeActionMenu(){
+	document.getElementById('actionMenu').classList.remove('open');
+	document.getElementById('menuBackdrop').classList.remove('open');
+	document.getElementById('actionMenuToggle').setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',event=>{
+	if(!event.target.closest('.word-actions'))closeActionMenu();
+});
+
+function setCardContent(box,mainText,partOfSpeech='',example=''){
+	box.replaceChildren();
+	const line=document.createElement('div');line.className='word-main-line';
+	const main=document.createElement('span');main.className='word-main';main.textContent=mainText||'';line.appendChild(main);
+	if(partOfSpeech){const separator=document.createElement('span');separator.textContent='|';line.appendChild(separator);const pos=document.createElement('span');pos.className='word-pos';pos.textContent=partOfSpeech;line.appendChild(pos);}
+	box.appendChild(line);
+	if(example){const exampleLine=document.createElement('div');exampleLine.className='word-example';exampleLine.textContent=example;box.appendChild(exampleLine);}
+}
+function setPrompt(mainText,partOfSpeech='',example=''){setCardContent(document.getElementById('btnO1'),mainText,partOfSpeech,example);}
 
 function getNormalizedLists(){
 	let lists=[];
@@ -400,27 +442,30 @@ function moveToList(targetName){
 
 async function renderWord(){
 	const version = ++renderVersion;
-  	if(currentList.length === 0){
-	    	document.getElementById('btnO1').innerText = selectedKind==='sentence' ? 'Chưa có câu trong danh sách này' : 'Không có dữ liệu';
+	if(currentList.length === 0){
+	    	setPrompt(selectedKind==='sentence' ? 'Chưa có câu trong danh sách này' : 'Không có dữ liệu');
     	document.getElementById('btnO2').innerText = "";
     	return;
   	}
 
   	let word = currentList[currentIndex];
 	queueHistory.markSeen(word);
+	let meaning=word.viMeaning||word.vi||'';
+	let partOfSpeech=word.partOfSpeech||'';
+	if(!partOfSpeech&&selectedKind!=='sentence'){
+		const separator=meaning.lastIndexOf('|');
+		if(separator>=0){partOfSpeech=meaning.slice(separator+1).trim();meaning=meaning.slice(0,separator).trim();}
+	}
 
-  	if(mode === 'en'){
-    	// Ô 1: Việt | Ô 2: Anh
-    	document.getElementById('btnO1').innerText = word.vi;
-    	document.getElementById('btnO2').innerText = showAnswer ? word.en : "";
-  	}else{
-    	// Ô 1: Anh | Ô 2: Việt
-    	document.getElementById('btnO1').innerText = word.en;
-    	document.getElementById('btnO2').innerText = showAnswer ? word.vi : "";
-  	}
+	const promptExample=showAnswer?(mode==='en'?word.translation:word.sentence):'';
+	const answerMain=mode==='en'?word.en:meaning;
+	const answerExample=showAnswer?(mode==='en'?word.sentence:word.translation):'';
+	if(mode==='en')setPrompt(meaning,partOfSpeech,promptExample);
+	else setPrompt(word.en,partOfSpeech,promptExample);
+	setCardContent(document.getElementById('btnO2'),showAnswer?answerMain:'','',answerExample);
 
 
-	let ipa = await getIPA(word.en);
+	let ipa = word.ipa?.trim() || await getIPA(word.en);
 	// Không để phản hồi mạng cũ ghi đè từ hiện tại khi người dùng chuyển nhanh.
 	if (version !== renderVersion) return;
 	let ipaText = "";
@@ -560,14 +605,32 @@ async function renderWord(){
 
 	function deleteCurrentItem(){
 		if(!currentList.length) return;
+		deleteAction='word';
 		const unit=selectedKind==='sentence'?'câu':'từ';
 		document.getElementById('deleteConfirmText').innerText=`Xóa ${unit} này khỏi danh sách?`;
+		document.getElementById('deleteConfirm').style.display='flex';
+	}
+
+	function deleteCurrentList(){
+		deleteAction='list';
+		const listName=selectedList?.name||(selectedKind==='sentence'?'Câu mới':'Từ mới');
+		document.getElementById('deleteConfirmText').innerText=`Xóa danh sách “${listName}” và toàn bộ nội dung?`;
 		document.getElementById('deleteConfirm').style.display='flex';
 	}
 
 	function closeDeleteConfirm(){document.getElementById('deleteConfirm').style.display='none';}
 
 	function confirmDeleteItem(){
+		if(deleteAction==='list'){
+			let lists=[];try{lists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
+			const listName=selectedList?.name||(selectedKind==='sentence'?'Câu mới':'Từ mới');
+			const remaining=lists.filter(list=>list.name!==listName);
+			localStorage.setItem(storageKey,JSON.stringify(remaining));
+			localStorage.removeItem('selectedList');
+			closeDeleteConfirm();
+			location.href='index.html';
+			return;
+		}
 		if(!currentList.length){closeDeleteConfirm();return;}
 		const item=currentList[currentIndex];
 		let lists=[];try{lists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}

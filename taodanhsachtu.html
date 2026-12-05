@@ -53,8 +53,9 @@
 
 
 	.card-2{
-		width:300px;
-		height:260px;
+		width:min(100%,360px);
+		height:auto;
+		max-height:min(78vh,620px);
 		padding:15px;
 		margin-top:0px;
 		border-radius:20px;
@@ -62,7 +63,10 @@
 		box-shadow:0 8px 20px rgba(0,0,0,0.3);
 		display:flex;
 		flex-direction:column;
-		gap:20px;}
+		gap:12px;
+		background:rgba(255,255,255,.18);
+		backdrop-filter:blur(8px);
+		overflow-y:auto;}
 
 
 
@@ -148,6 +152,14 @@
 	.btn:active {
   		transform: scale(0.97);
   		filter: brightness(0.9);}
+	.paste-help{font-size:13px;line-height:1.4;color:white;text-align:center}
+	#bulkTable{width:100%;height:42px;min-height:42px;flex:0 0 42px;padding:11px;border:1px solid #ddd;border-radius:12px;font:14px sans-serif;resize:none;white-space:pre;overflow:auto;background:#fff}
+	.card-2.has-table{height:min(78vh,620px)}
+	.card-2.has-table #bulkTable{display:none}
+	.table-preview{display:none;flex:1;min-height:0;overflow:auto;background:#fff;border-radius:10px;font-size:12px;cursor:text}
+	.card-2.has-table .table-preview{display:block}
+	.table-preview table{border-collapse:collapse;min-width:100%;white-space:nowrap}
+	.table-preview td{padding:5px 8px;border:1px solid #ddd;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 
 
 
@@ -194,9 +206,8 @@
 		<div class="app-container">
 		<div class="card-1">
 			<div class="card-2">
-  				<div class="group-name" style="text-align:center;color:white;font-weight:700">Thêm từ mới</div>
-  				<div class="group-en"><textarea id="englishWords" placeholder="Từ tiếng Anh"></textarea></div>
-  				<div class="group-vi"><textarea id="vietnameseWords" placeholder="Nghĩa tiếng Việt"></textarea></div>
+				<textarea id="bulkTable" placeholder="Nhập từ" aria-label="Nhập từ"></textarea>
+				<div class="table-preview" id="tablePreview"></div>
   				<button class="btn" onclick="saveList()">💾 Lưu từ mới</button>
 			</div>
 	</div>
@@ -212,21 +223,56 @@
 
 <script>
 	function saveList(){
-		const en=document.getElementById('englishWords').value.split('\n').map(x=>x.trim()).filter(Boolean);
-		const vi=document.getElementById('vietnameseWords').value.split('\n').map(x=>x.trim()).filter(Boolean);
-		if(!en.length||!vi.length){alert('Vui lòng nhập ít nhất một từ và một nghĩa');return;}
-		if(en.length!==vi.length){alert('Số dòng không khớp!');return;}
+		const rows=parsePastedTable(document.getElementById('bulkTable').value);
+		const entries=rows.map(row=>({
+			en:(row.en||'').trim(),
+			viMeaning:(row.meaning||'').trim(),
+			partOfSpeech:(row.pos||'').trim(),
+			ipa:(row.ipa||'').trim(),
+			sentence:(row.sentence||'').trim(),
+			translation:(row.translation||'').trim()
+		})).filter(row=>row.en&&row.viMeaning).map(row=>({...row,vi:row.viMeaning}));
+		if(!entries.length){alert('Không tìm thấy dòng hợp lệ. Cần có ít nhất cột Từ vựng và Nghĩa.');return;}
 		let lists=[];try{lists=JSON.parse(localStorage.getItem('wordLists')||'[]');}catch{}
 		const names=['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa'];
 		const fixed=names.map(name=>{const found=lists.find(list=>list.name===name);return {name,words:Array.isArray(found?.words)?found.words:[]};});
 		lists.filter(list=>!names.includes(list.name)).forEach(list=>{if(Array.isArray(list.words))fixed[0].words.push(...list.words);});
-		for(let i=0;i<en.length;i++)fixed[0].words.push({en:en[i],vi:vi[i]});
+		fixed[0].words.push(...entries);
 		localStorage.setItem('wordLists',JSON.stringify(fixed));
 		const msg=document.getElementById('saveMessage');msg.style.display='flex';setTimeout(()=>location.href='index.html',1200);
 	}
-	const textareas=document.querySelectorAll('textarea');
-	textareas.forEach(el=>el.addEventListener('focus',()=>{textareas.forEach(t=>t.classList.remove('expanded'));el.classList.add('expanded');}));
-	document.addEventListener('click',e=>{if(!e.target.closest('textarea'))textareas.forEach(t=>t.classList.remove('expanded'));});
+	function normalizeHeader(value){return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');}
+	function parsePastedTable(value){
+		const rows=value.split(/\r?\n/).map(line=>line.split('\t').map(cell=>cell.trim())).filter(row=>row.some(Boolean));
+		if(!rows.length)return [];
+		const aliases={en:['tuvung','english','word'],pos:['loai','loaitu','partofspeech','type'],meaning:['nghia','nghiatiengviet','meaning','vietnamese'],ipa:['phienam','ipa','pronunciation'],sentence:['cau','example','sentence'],translation:['dich','translation','exampletranslation']};
+		let headerIndex=-1,columns={};
+		for(let i=0;i<Math.min(rows.length,12);i++){
+			const cells=rows[i].map(normalizeHeader),found={};
+			for(const [key,names] of Object.entries(aliases)){const index=cells.findIndex(cell=>names.includes(cell));if(index>=0)found[key]=index;}
+			if(found.en!==undefined&&found.meaning!==undefined){headerIndex=i;columns=found;break;}
+		}
+		const dataRows=rows.slice(headerIndex>=0?headerIndex+1:0);
+		if(headerIndex<0)columns={en:0,pos:1,meaning:2,ipa:3,sentence:4,translation:5};
+		return dataRows.map(row=>{const get=key=>row[columns[key]]||'';return {en:get('en'),pos:get('pos'),meaning:get('meaning'),ipa:get('ipa'),sentence:get('sentence'),translation:get('translation')};});
+	}
+	function previewTable(){
+		const value=document.getElementById('bulkTable').value;
+		const rows=value.split(/\r?\n/).map(line=>line.split('\t')).filter(row=>row.some(cell=>cell.trim()));
+		const preview=document.getElementById('tablePreview');preview.replaceChildren();
+		if(rows.length&&(/[\t\r\n]/.test(value))){
+			const table=document.createElement('table');
+			rows.forEach(row=>{const tr=table.insertRow();row.forEach(cell=>tr.insertCell().textContent=cell);});
+			preview.appendChild(table);document.querySelector('.card-2').classList.add('has-table');
+		}else{
+			document.querySelector('.card-2').classList.remove('has-table');
+		}
+	}
+	document.getElementById('bulkTable').addEventListener('input',previewTable);
+	document.getElementById('tablePreview').addEventListener('dblclick',()=>{
+		document.querySelector('.card-2').classList.remove('has-table');
+		document.getElementById('bulkTable').focus();
+	});
 </script>
 </body>
 </html>

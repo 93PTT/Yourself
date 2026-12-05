@@ -79,7 +79,7 @@ body{
 		border-radius:20px;
 		position:relative;
 		box-shadow:0 8px 20px rgba(0,0,0,0.3);
-		transform: translateY(-125px);}
+		transform: translateY(-155px);}
 
 
 
@@ -94,7 +94,7 @@ body{
 		display: flex;
 		justify-content: center;
 		box-shadow:0 20px 50px rgba(0,0,0,0.38);
-		transform: translateY(70px);}
+		transform: translateY(90px);}
 
 
 
@@ -173,7 +173,9 @@ body{
 		font-size:20px;
 		font-weight:700;
 		color:#bf0200;
-		justify-content:center;}
+		justify-content:center;
+		white-space:nowrap;
+		overflow:hidden;}
 
 
 
@@ -273,8 +275,8 @@ body{
 	@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
 	@media (max-width:480px){
 		.app-container{justify-content:center;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-		.card-1{height:min(455px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 150px));min-height:420px;flex:0 1 auto;transform:translateY(-125px)}
-		.card-2{margin:16px auto 0;flex:0 0 60px;transform:translateY(70px)}
+		.card-1{height:min(455px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 150px));min-height:420px;flex:0 1 auto;transform:translateY(-155px)}
+		.card-2{margin:16px auto 0;flex:0 0 60px;transform:translateY(90px)}
 	}
 
 
@@ -379,6 +381,12 @@ function setCardContent(box,mainText,partOfSpeech='',example=''){
 	if(example){const exampleLine=document.createElement('div');exampleLine.className='word-example';exampleLine.textContent=example;box.appendChild(exampleLine);}
 }
 function setPrompt(mainText,partOfSpeech='',example=''){setCardContent(document.getElementById('btnO1'),mainText,partOfSpeech,example);}
+function fitIpaText(){
+	const box=document.getElementById('btnO4');
+	let size=20;
+	box.style.fontSize=`${size}px`;
+	while(box.scrollWidth>box.clientWidth&&size>10){size-=1;box.style.fontSize=`${size}px`;}
+}
 
 function getNormalizedLists(){
 	let lists=[];
@@ -477,6 +485,7 @@ async function renderWord(){
 	}
 
 	document.getElementById('btnO4').innerText = ipaText;
+	fitIpaText();
 
 
   	document.getElementById('btnO3').innerText =

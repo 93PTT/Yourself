@@ -73,7 +73,7 @@ body{
 
 	.card-1{
 		width:350px;
-		height:455px;
+		height:495px;
 		margin:0 auto;
 		box-sizing:border-box;
 		border-radius:20px;
@@ -374,7 +374,7 @@ function setCardContent(box,mainText,partOfSpeech='',example=''){
 	box.replaceChildren();
 	const line=document.createElement('div');line.className='word-main-line';
 	const main=document.createElement('span');main.className='word-main';main.textContent=mainText||'';line.appendChild(main);
-	if(partOfSpeech){const separator=document.createElement('span');separator.textContent='|';line.appendChild(separator);const pos=document.createElement('span');pos.className='word-pos';pos.textContent=partOfSpeech;line.appendChild(pos);}
+	if(partOfSpeech){const pos=document.createElement('span');pos.className='word-pos';pos.textContent=partOfSpeech;line.appendChild(pos);}
 	box.appendChild(line);
 	if(example){const exampleLine=document.createElement('div');exampleLine.className='word-example';exampleLine.textContent=example;box.appendChild(exampleLine);}
 }

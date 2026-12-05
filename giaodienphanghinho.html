@@ -163,7 +163,7 @@ body{
 		height:50px;
 		position:absolute;
 		left:75px;
-		bottom:5px;
+		bottom:10px;
 		margin:auto;
 		margin-top:0;
 		border-radius:10px;
@@ -246,8 +246,8 @@ body{
 	.button-2.active{
   		background: orange;
   		color: white;}
-	.word-actions{position:absolute;right:15px;bottom:8px;z-index:5}
-	.menu-toggle{width:44px;height:44px;border:0;padding:0;background:transparent;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;touch-action:manipulation}
+	.word-actions{position:absolute;right:15px;bottom:10px;z-index:5}
+	.menu-toggle{width:44px;height:44px;border:0;padding:0;background:transparent;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;touch-action:manipulation;transform:translateY(-3px)}
 	.menu-toggle span{display:block;width:25px;height:3px;border-radius:3px;background:#555;box-shadow:0 1px 3px #0005;transition:transform .2s,opacity .2s}
 	.menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(8px) rotate(45deg)}
 	.menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
@@ -273,8 +273,8 @@ body{
 	@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
 	@media (max-width:480px){
 		.app-container{justify-content:center;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-		.card-1{height:min(455px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 150px));min-height:420px;flex:0 1 auto}
-		.card-2{margin:16px auto 0;flex:0 0 60px}
+		.card-1{height:min(455px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 150px));min-height:420px;flex:0 1 auto;transform:translateY(-100px)}
+		.card-2{margin:16px auto 0;flex:0 0 60px;transform:translateY(45px)}
 	}
 
 

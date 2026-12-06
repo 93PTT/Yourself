@@ -138,6 +138,19 @@ body{
     border-radius:20px;
 }
 
+.restart-button{
+    display:none;
+    width:100%;
+    height:100%;
+    border:0;
+    border-radius:20px;
+    background:whitesmoke;
+    color:#555;
+    font-size:17px;
+    font-weight:600;
+    cursor:pointer;
+}
+
 .feedback{
     text-align:center;
     font-weight:600;
@@ -173,6 +186,7 @@ body{
         <!-- FIX: input cố định (QUAN TRỌNG NHẤT) -->
         <div class="box-2">
             <input id="answerInput" type="text" autocomplete="off" onkeydown="handleEnter(event)">
+            <button id="restartButton" class="restart-button" type="button" onclick="replayLesson()">Học lại</button>
         </div>
 
         <div class="feedback" id="feedback"></div>
@@ -189,6 +203,7 @@ const queueHistory = createFairStudyQueue(selectedList?.words || [], JSON.string
 let currentList = queueHistory.items;
 let currentIndex = 0;
 let isShowingFeedback = false;
+let lessonFinished = false;
 
 /* ================= RENDER ================= */
 function renderWord(){
@@ -224,7 +239,7 @@ function renderWord(){
 /* ================= CHECK ================= */
 function handleEnter(e){
     if(e.key!== "Enter") return;
-	if(isShowingFeedback || !currentList.length || currentIndex >= currentList.length) return;
+	if(lessonFinished || isShowingFeedback || !currentList.length || currentIndex >= currentList.length) return;
 	isShowingFeedback = true;
 
     let word = currentList[currentIndex];
@@ -260,11 +275,28 @@ function nextWord(){
     currentIndex++;
 
     if(currentIndex >= currentList.length){
+        lessonFinished = true;
         document.getElementById("btnO1").innerText = "FINISH 🎉";
         document.getElementById("btnO3").innerText = "";
+        document.getElementById("answerInput").blur();
+        document.getElementById("answerInput").style.display = "none";
+        document.getElementById("restartButton").style.display = "block";
         return;
     }
 
+    renderWord();
+}
+
+function replayLesson(){
+    let lists=[];
+    try{lists=JSON.parse(localStorage.getItem(selectedKind==='sentence'?'sentenceLists':'wordLists')||'[]');}catch{}
+    const savedList=lists.find(list=>list.name===selectedList?.name);
+    currentList=[...(savedList?.words||selectedList?.words||[])];
+    currentIndex=0;
+    isShowingFeedback=false;
+    lessonFinished=false;
+    document.getElementById("answerInput").style.display="block";
+    document.getElementById("restartButton").style.display="none";
     renderWord();
 }
 
@@ -275,7 +307,7 @@ window.addEventListener("load", ()=>{
 
     // giữ keyboard iOS
     input.addEventListener("blur", ()=>{
-        setTimeout(()=> input.focus(), 0);
+        if(!lessonFinished)setTimeout(()=> input.focus(), 0);
     });
 });
 

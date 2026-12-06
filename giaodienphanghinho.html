@@ -317,7 +317,7 @@ body{
 		<div class="card-2 grid-1">
     			<button class="button-1" onclick="backWord()">Back</button>
     			<button class="button-1" onclick="speakWord()">Phát âm</button>
-    			<button class="button-1" onclick="nextWord()">Next</button>
+				<button class="button-1" id="btnNext" onclick="nextWord()">Next</button>
 		</div>
 	</div>
 	<div class="menu-backdrop" id="menuBackdrop" onclick="closeActionMenu()"></div>
@@ -519,6 +519,7 @@ async function renderWord(){
 
   	document.getElementById('btnAnh').classList.add('active');
   	document.getElementById('btnViet').classList.remove('active');
+	setNextButtonDefault();
 
   	renderWord();
 	}
@@ -532,6 +533,7 @@ async function renderWord(){
 
   	document.getElementById('btnViet').classList.add('active');
   	document.getElementById('btnAnh').classList.remove('active');
+	setNextButtonDefault();
 
   	renderWord();
 	}
@@ -593,6 +595,26 @@ async function renderWord(){
 		document.getElementById('btnO2').innerText = 'Bạn đã ôn hết danh sách.';
 		document.getElementById('btnO3').innerText = selectedKind==='sentence' ? '0 câu còn lại' : '0 từ còn lại';
 		document.getElementById('btnO4').innerText = '';
+		const nextButton=document.getElementById('btnNext');
+		nextButton.innerText='Học lại';
+		nextButton.onclick=replayLesson;
+	}
+
+	function setNextButtonDefault(){
+		const nextButton=document.getElementById('btnNext');
+		nextButton.innerText='Next';
+		nextButton.onclick=nextWord;
+	}
+
+	function replayLesson(){
+		let lists=[];try{lists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
+		const savedList=lists.find(list=>list.name===selectedList?.name);
+		const words=savedList?.words||selectedList?.words||[];
+		currentList=[...words];
+		currentIndex=0;
+		showAnswer=false;
+		setNextButtonDefault();
+		renderWord();
 	}
 
 	function backWord() {

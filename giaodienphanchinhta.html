@@ -199,8 +199,7 @@ body{
 
 let selectedList = JSON.parse(localStorage.getItem('selectedList'));
 const selectedKind = localStorage.getItem('selectedKind') || 'word';
-const queueHistory = createFairStudyQueue(selectedList?.words || [], JSON.stringify(['spelling',selectedKind,selectedList?.name||'default']));
-let currentList = queueHistory.items;
+let currentList = shuffleStudyItems(selectedList?.words || []);
 let currentIndex = 0;
 let isShowingFeedback = false;
 let lessonFinished = false;
@@ -215,8 +214,6 @@ function renderWord(){
     }
 
     let word = currentList[currentIndex];
-    queueHistory.markSeen(word);
-
     document.getElementById("btnO1").innerText = word.vi;
 
     document.getElementById("btnO3").innerText =
@@ -291,7 +288,7 @@ function replayLesson(){
     let lists=[];
     try{lists=JSON.parse(localStorage.getItem(selectedKind==='sentence'?'sentenceLists':'wordLists')||'[]');}catch{}
     const savedList=lists.find(list=>list.name===selectedList?.name);
-    currentList=[...(savedList?.words||selectedList?.words||[])];
+    currentList=shuffleStudyItems(savedList?.words||selectedList?.words||[]);
     currentIndex=0;
     isShowingFeedback=false;
     lessonFinished=false;

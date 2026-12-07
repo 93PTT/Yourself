@@ -228,8 +228,7 @@
 // =========================
 let selectedList = JSON.parse(localStorage.getItem('selectedList'));
 const selectedKind = localStorage.getItem('selectedKind') || 'word';
-const queueHistory = createFairStudyQueue(selectedList?.words || [], JSON.stringify(['pronunciation',selectedKind,selectedList?.name||'default']));
-let currentList = queueHistory.items;
+let currentList = shuffleStudyItems(selectedList?.words || []);
 let currentIndex = 0;
 let advanceTimer = null;
 
@@ -250,7 +249,6 @@ function renderWord() {
 	}
 
 	let word = currentList[currentIndex];
-	queueHistory.markSeen(word);
 	boxVi.innerText = word.vi || "";
 	boxResult.innerText = "🔊 Chạm để nghe";
 	boxResult.className = "box-result";

@@ -118,15 +118,13 @@ const btn = document.getElementById("btn-control");
 let list = [];
 let playOrder = [];
 let index = 0;
-let queueHistory = null;
 const selectedKind = localStorage.getItem('selectedKind') || 'word';
 
 let isPlaying = false;
 let isPaused = false;
 
 function preparePlayOrder(selected){
-  queueHistory = createFairStudyQueue(list, JSON.stringify(['listen',selectedKind,selected?.name||'default']));
-  playOrder = queueHistory.items;
+  playOrder = shuffleStudyItems(list);
 }
 
 /* =========================
@@ -260,7 +258,6 @@ async function run(){
     box2.textContent = item.en;
 
     await speak(item.en);
-    queueHistory.markSeen(item);
     if(!isPlaying) break;
     await delay(1000);
     if(isPaused) await waitUntilResume();

@@ -220,6 +220,7 @@
 	function closePopup(){document.getElementById('popup').style.display='none';}
 	document.getElementById('popup').addEventListener('click',e=>{if(e.target.id==='popup')closePopup();});
 	function renderMemorizeChoices(){const c=document.getElementById('listContainer');c.innerHTML='';['Học từ','Học câu'].forEach((label,i)=>{const row=document.createElement('div');row.className='item';row.innerText=label;row.onclick=()=>{selectedKind=i===0?'word':'sentence';localStorage.setItem('selectedKind',selectedKind);openPopup();};c.appendChild(row);});}
+	function countStudyItems(words){const keys=new Set();(words||[]).forEach(word=>{const key=`${String(word?.en||'').trim().toLowerCase()}\u0000${String(word?.vi||'').trim().toLowerCase()}`;if(key.replace('\u0000',''))keys.add(key);});return keys.size;}
 	function renderLists(){
 		const container=document.getElementById('listContainer');container.innerHTML='';
 		let lists=wordLists;
@@ -234,7 +235,7 @@
 			}catch{lists=SENTENCE_LIST_NAMES.map(name=>({name,words:[]}));}
 		}
 		const add=document.createElement('div');add.className='item';add.innerText=selectedKind==='sentence'?'➕ Thêm câu mới':'➕ Thêm từ mới';add.style.fontWeight='600';add.onclick=()=>window.location.href=selectedKind==='sentence'?'taocau.html':'taodanhsachtu.html';container.appendChild(add);
-		lists.forEach(list=>{const row=document.createElement('div');row.className='item';row.innerText=`${list.name} (${list.words.length})`;row.onclick=()=>selectList(list);container.appendChild(row);});
+		lists.forEach(list=>{const row=document.createElement('div');row.className='item';row.innerText=`${list.name} (${countStudyItems(list.words)})`;row.onclick=()=>selectList(list);container.appendChild(row);});
 	}
 	function selectList(list){localStorage.setItem('selectedList',JSON.stringify(list));localStorage.setItem('selectedMode',selectedMode);localStorage.setItem('selectedKind',selectedKind);closePopup();goToLesson();}
 	function goToLesson(){if(selectedMode==='spell')location.href='giaodienphanchinhta.html';else if(selectedMode==='memorize')location.href='giaodienphanghinho.html';else if(selectedMode==='listen')location.href='giaodienphannghe.html';else if(selectedMode==='pronounce')location.href='giaodienphanphatam.html';}

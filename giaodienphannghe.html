@@ -22,10 +22,7 @@
 body{
     font-family:sans-serif;
 
-    background-image:url("nen1.png");
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
+    background:#f5f1e9;
 
     height:100svh;
     height:100dvh;
@@ -33,17 +30,18 @@ body{
 
 
 
+	.background-layer{
+	position:fixed;
+	inset:0;
+	z-index:0;
+	background:url("nen1.png") center/cover no-repeat;
+}
 	.overlay{
     position:fixed;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-    height:100svh;
-    height:100dvh;
+    inset:0;
 
     background:rgba(0,0,0,0.25);
-    z-index:-1;
+    z-index:1;
 }
 
 
@@ -54,6 +52,7 @@ body{
     top:0;
     left:0;
     right:0;
+    z-index:2;
     margin:auto;
 
     height:100%;
@@ -80,20 +79,20 @@ body{
 	align-items:center;
 	justify-content:flex-start;
 	gap:12px;
-	padding-top:calc(48dvh - 8px);
+	padding-top:calc(env(safe-area-inset-top) + 38dvh + 8px);
 }
 
 .hero-card{
 	position:fixed;
-	top:0;
+	top:calc(env(safe-area-inset-top) + 8px);
 	left:50%;
 	transform:translateX(-50%);
 	width:min(100vw,375px);
-	height:calc(48dvh - 20px);
+	height:calc(38dvh - 12px);
 	min-height:0;
 	max-height:none;
-	padding:calc(env(safe-area-inset-top) + 60px) 18px 80px;
-	border-radius:0 0 26px 26px;
+	padding:64px 18px 70px;
+	border-radius:28px;
 	background:#103f4c;
 	display:flex;
 	flex-direction:column;
@@ -105,11 +104,11 @@ body{
 	box-shadow:0 8px 20px #0002;
 	text-align:center;
 }
-.listen-header{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:center;gap:10px;text-align:left}
-.mode-buttons{display:flex;align-items:center;gap:10px;width:auto;padding:0;background:transparent}
-.mode-button{width:70px;height:50px;min-height:50px;padding:0 4px;border:0;border-radius:15px;background:#eef3f5;color:#555;font-size:17px;font-weight:600;box-shadow:0 4px 12px #0003;cursor:pointer}
+.listen-header{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:10px;text-align:left}
+.mode-buttons{display:flex;align-items:center;gap:8px;width:auto;padding:0;background:transparent}
+.mode-button{width:56px;height:40px;min-height:40px;padding:0 4px;border:0;border-radius:13px;background:#eef3f5;color:#555;font-size:15px;font-weight:600;box-shadow:0 4px 12px #0003;cursor:pointer}
 .mode-button.active{background:orange;color:white}
-.repeat-toggle{width:70px;height:50px;min-height:50px;font-size:17px;border-radius:15px}
+.repeat-toggle{width:56px;height:40px;min-height:40px;font-size:15px;border-radius:13px}
 .repeat-toggle.active{background:orange;color:white;box-shadow:0 0 12px #ffb13b99}
 .remaining-count{flex:1;min-width:0;color:#e5f4f6;font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
 .speed-dialog-overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:20px;background:#0006}
@@ -122,7 +121,7 @@ body{
 .speed-thumb{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);border:2px solid #d6f8fb;border-radius:50%;background:#12627a;box-shadow:0 2px 7px #0003}
 .speed-value{width:34px;color:#174858;font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .box-2{
-	width:calc(100% - 76px);
+	width:100%;
 	font-size:36px;
 	line-height:1.1;
 	font-weight:700;
@@ -143,9 +142,9 @@ body{
 .speed-menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-8px) rotate(-45deg)}
 @media(max-height:700px){
 	.app-container{padding-bottom:max(10px,env(safe-area-inset-bottom))}
-	.card-1{gap:10px;padding-top:calc(44dvh - 10px)}
-	.hero-card{height:calc(44dvh - 20px);padding-top:calc(env(safe-area-inset-top) + 54px);gap:12px}
-	.box-2{font-size:32px}
+	.card-1{gap:10px;padding-top:calc(env(safe-area-inset-top) + 36dvh + 8px)}
+	.hero-card{height:calc(36dvh - 12px);padding:58px 16px 66px;gap:12px}
+	.box-2{font-size:30px}
 }
 @media(max-width:600px){
 	.hero-card{width:100vw}
@@ -153,7 +152,7 @@ body{
 @media(max-width:350px){
 	.listen-header{gap:6px}
 	.mode-buttons{gap:6px}
-	.mode-button,.repeat-toggle{width:58px;font-size:15px}
+	.mode-button,.repeat-toggle{width:50px;font-size:14px}
 	.remaining-count{font-size:13px}
 }
 </style>
@@ -161,6 +160,7 @@ body{
 
 <body>
 
+<div class="background-layer" aria-hidden="true"></div>
 <div class="overlay"></div>
 
 <div class="app-container">

@@ -49,8 +49,8 @@ body{
 	height:100dvh;
 	display:flex;
 	flex-direction:column;
-	justify-content:center;
-	padding-top:env(safe-area-inset-top);
+	justify-content:flex-start;
+	padding-top:0;
 	padding-bottom:env(safe-area-inset-bottom);
 	padding-left:10px;
 	padding-right:10px;
@@ -58,20 +58,27 @@ body{
 
 .card-1{
 	width:100%;
+	height:100%;
 	min-height:0;
-	max-height:100%;
 	display:flex;
 	flex-direction:column;
 	align-items:center;
-	gap:13px;
+	justify-content:flex-start;
+	gap:12px;
+	padding-top:calc(52dvh + 12px);
 }
 
 .hero-card{
-	width:100%;
-	height:min(41vh,260px);
-	min-height:220px;
-	padding:58px 18px 24px;
-	border-radius:22px;
+	position:fixed;
+	top:0;
+	left:50%;
+	transform:translateX(-50%);
+	width:min(100vw,375px);
+	height:52dvh;
+	min-height:0;
+	max-height:none;
+	padding:calc(env(safe-area-inset-top) + 60px) 18px 80px;
+	border-radius:0 0 26px 26px;
 	background:#103f4c;
 	display:flex;
 	flex-direction:column;
@@ -79,14 +86,25 @@ body{
 	justify-content:center;
 	gap:16px;
 	color:white;
-	position:relative;
-	flex:0 0 auto;
+	flex:none;
 	box-shadow:0 8px 20px #0002;
 	text-align:center;
 }
-.hero-label{position:absolute;top:26%;left:12px;right:12px;font-size:10px;letter-spacing:.4px;color:#b6e3ed}
+.listen-header{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:grid;grid-template-columns:108px 78px auto;align-items:center;gap:6px;text-align:left}
+.mode-buttons{width:108px;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:3px;border-radius:12px;background:#ffffff24}
+.mode-button{min-height:32px;padding:0 3px;border:0;border-radius:9px;background:transparent;color:#d8edf1;font-size:12px;font-weight:600;cursor:pointer}
+.mode-button.active{background:#12627a;color:white}
+.repeat-toggle{width:78px;font-size:11px}
+.repeat-toggle.active{background:#62d2e4;color:#103f4c;box-shadow:0 0 12px #78e5f188}
+.remaining-count{color:#e5f4f6;font-size:11px;font-weight:700;text-align:right;white-space:nowrap}
+.speed-slider{position:absolute;bottom:14px;width:42px;height:min(180px,calc(52dvh - 130px));min-height:90px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.speed-slider.left{left:22px}
+.speed-slider.right{right:22px}
+.speed-track{position:relative;width:8px;height:100%;border-radius:99px;background:#ffffff45;box-shadow:inset 0 1px 3px #0003}
+.speed-fill{position:absolute;left:0;right:0;bottom:0;height:50%;border-radius:inherit;background:linear-gradient(to top,#4ca9bd,#8ae3ee)}
+.speed-thumb{position:absolute;left:50%;bottom:50%;width:25px;height:25px;transform:translate(-50%,50%);border:2px solid #d6f8fb;border-radius:50%;background:#fff;box-shadow:0 2px 7px #0004}
 .box-2{
-	width:100%;
+	width:calc(100% - 76px);
 	font-size:36px;
 	line-height:1.1;
 	font-weight:700;
@@ -94,33 +112,26 @@ body{
 	text-align:center;
 	overflow-wrap:anywhere;
 }
-.waveform{height:42px;display:flex;align-items:center;justify-content:center;gap:3px}
+.waveform{height:42px;max-width:calc(100% - 82px);display:flex;align-items:center;justify-content:center;gap:3px}
 .waveform i{display:block;width:3px;border-radius:4px;background:#77c9da;height:calc(var(--bar-height)*1px);transform-origin:center;animation:wave .85s ease-in-out infinite alternate;animation-delay:calc(var(--bar-index)*-55ms);opacity:.9}
 .hero-card:not(.is-playing) .waveform i{animation-play-state:paused}
 @keyframes wave{from{transform:scaleY(.48)}to{transform:scaleY(1)}}
-.settings{width:100%;padding:14px;border-radius:18px;background:#fff;display:flex;flex-direction:column;gap:0;color:#101e27;box-shadow:0 2px 8px rgba(0,0,0,.03)}
-.mode-buttons{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:3px;border-radius:13px;background:#eef3f5}
-.mode-button{min-height:38px;border:0;border-radius:10px;background:transparent;color:#174858;font-size:13px;font-weight:500;cursor:pointer}
-.mode-button.active{background:#12627a;color:white}
-.repeat-row{min-height:54px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f1;font-size:13px}
-.switch-button{width:44px;height:26px;padding:3px;border:0;border-radius:99px;background:#cbd5d9;cursor:pointer;transition:background .2s}
-.switch-button span{display:block;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .2s}
-.switch-button.active{background:#12627a}
-.switch-button.active span{transform:translateX(18px)}
-.delay-row{min-height:54px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;border-bottom:1px solid #edf0f1;font-size:12px}
-.delay-row:last-child{border-bottom:0}
-.delay-controls{display:flex;align-items:center;gap:5px}
-.delay-controls button{width:34px;height:34px;border:0;border-radius:10px;background:#eef3f5;color:#174858;font-size:19px;font-weight:600;cursor:pointer}
-.delay-value{min-width:48px;text-align:center;font-weight:600;font-size:12px;white-space:nowrap}
-.control{width:100%;padding-top:0}
-#btn-control{width:100%;min-height:46px;padding:11px 20px;border:0;border-radius:15px;font-size:15px;font-weight:700;background:#ffa21a;color:#111;cursor:pointer}
+.control{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:130px;padding:0}
+#btn-control{width:100%;min-height:42px;padding:9px 10px;border:0;border-radius:12px;font-size:14px;font-weight:700;background:#ffa21a;color:#111;cursor:pointer}
 @media(max-height:700px){
-	.app-container{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
-	.card-1{gap:10px}
-	.hero-card{height:min(39vh,240px);min-height:200px;padding-top:44px;gap:12px}
+	.app-container{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+	.card-1{gap:10px;padding-top:calc(48dvh + 10px)}
+	.hero-card{height:48dvh;padding-top:calc(env(safe-area-inset-top) + 54px);gap:12px}
+	.listen-header{grid-template-columns:104px 74px auto;gap:5px}
+	.mode-buttons{width:104px}
+	.repeat-toggle{width:74px}
 	.box-2{font-size:32px}
-	.settings{padding:11px}
-	.repeat-row,.delay-row{min-height:48px}
+	.speed-slider{height:min(150px,calc(48dvh - 120px));min-height:80px;bottom:12px}
+	.speed-slider.left{left:14px}
+	.speed-slider.right{right:14px}
+}
+@media(max-width:600px){
+	.hero-card{width:100vw}
 }
 </style>
 </head>
@@ -132,31 +143,27 @@ body{
 <div class="app-container">
 	<div class="card-1">
 		<div class="hero-card" id="heroCard">
-			<div class="hero-label">TỪ ĐANG NGHE</div>
+			<div class="listen-header">
+				<div class="mode-buttons">
+					<button type="button" class="mode-button active" id="modeEnglish" onclick="setListenMode('en')">Anh</button>
+					<button type="button" class="mode-button" id="modeVietnamese" onclick="setListenMode('vi')">Việt</button>
+				</div>
+				<button type="button" class="mode-button repeat-toggle" id="repeatButton" aria-label="Bật hoặc tắt lặp lại" aria-pressed="false" onclick="toggleRepeat()">Lặp lại</button>
+				<div class="remaining-count" id="remainingCount">0 từ còn lại</div>
+			</div>
+			<div class="speed-slider left" id="pairSpeedSlider" role="slider" tabindex="0" aria-label="Tốc độ khoảng nghỉ Anh Việt" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0.5">
+				<div class="speed-track"><div class="speed-fill"></div><div class="speed-thumb"></div></div>
+			</div>
+			<div class="speed-slider right" id="wordSpeedSlider" role="slider" tabindex="0" aria-label="Tốc độ khoảng nghỉ giữa các từ" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1.5">
+				<div class="speed-track"><div class="speed-fill"></div><div class="speed-thumb"></div></div>
+			</div>
 			<div class="box-2" id="box-2">Sẵn sàng</div>
 			<div class="waveform" aria-hidden="true">
 				<i style="--bar-height:12;--bar-index:1"></i><i style="--bar-height:18;--bar-index:2"></i><i style="--bar-height:25;--bar-index:3"></i><i style="--bar-height:17;--bar-index:4"></i><i style="--bar-height:34;--bar-index:5"></i><i style="--bar-height:24;--bar-index:6"></i><i style="--bar-height:40;--bar-index:7"></i><i style="--bar-height:28;--bar-index:8"></i><i style="--bar-height:18;--bar-index:9"></i><i style="--bar-height:33;--bar-index:10"></i><i style="--bar-height:22;--bar-index:11"></i><i style="--bar-height:38;--bar-index:12"></i><i style="--bar-height:28;--bar-index:13"></i><i style="--bar-height:17;--bar-index:14"></i><i style="--bar-height:31;--bar-index:15"></i><i style="--bar-height:23;--bar-index:16"></i><i style="--bar-height:36;--bar-index:17"></i><i style="--bar-height:20;--bar-index:18"></i><i style="--bar-height:28;--bar-index:19"></i><i style="--bar-height:16;--bar-index:20"></i><i style="--bar-height:12;--bar-index:21"></i>
 			</div>
-		</div>
-
-		<div class="settings">
-			<div class="mode-buttons">
-				<button type="button" class="mode-button active" id="modeEnglish" onclick="setListenMode('en')">Anh</button>
-				<button type="button" class="mode-button" id="modeVietnamese" onclick="setListenMode('vi')">Việt</button>
+			<div class="control">
+				<button id="btn-control">▶ Start</button>
 			</div>
-			<div class="repeat-row"><span>Lặp lại</span><button type="button" class="switch-button" id="repeatButton" aria-label="Bật hoặc tắt lặp lại" aria-pressed="false" onclick="toggleRepeat()"><span></span></button></div>
-			<div class="delay-row">
-				<span>EN–VI pause</span>
-				<div class="delay-controls"><button type="button" aria-label="Giảm thời gian nghỉ Anh Việt" onclick="adjustDelay('pair',-0.5)">−</button><span class="delay-value" id="pairDelayValue">1 giây</span><button type="button" aria-label="Tăng thời gian nghỉ Anh Việt" onclick="adjustDelay('pair',0.5)">+</button></div>
-			</div>
-			<div class="delay-row">
-				<span>Next-word pause</span>
-				<div class="delay-controls"><button type="button" aria-label="Giảm thời gian nghỉ giữa hai từ" onclick="adjustDelay('word',-0.5)">−</button><span class="delay-value" id="wordDelayValue">3 giây</span><button type="button" aria-label="Tăng thời gian nghỉ giữa hai từ" onclick="adjustDelay('word',0.5)">+</button></div>
-			</div>
-		</div>
-
-		<div class="control">
-			<button id="btn-control">▶ Start</button>
 		</div>
 	</div>
 </div>
@@ -165,6 +172,7 @@ body{
 <script>
 const box2 = document.getElementById("box-2");
 const btn = document.getElementById("btn-control");
+const remainingCount = document.getElementById('remainingCount');
 
 let list = [];
 let playOrder = [];
@@ -182,6 +190,13 @@ let isPaused = false;
 
 function preparePlayOrder(selected){
   playOrder = shuffleStudyItems(list);
+  updateRemainingCount();
+}
+
+function updateRemainingCount(){
+  const unit = selectedKind === 'sentence' ? 'câu' : 'từ';
+  const remaining = Math.max(0, playOrder.length - index);
+  remainingCount.textContent = `${remaining} ${unit} còn lại`;
 }
 
 function saveListenSettings(){
@@ -194,8 +209,56 @@ function updateSettingsUI(){
   const repeatButton=document.getElementById('repeatButton');
   repeatButton.classList.toggle('active',repeatEnabled);
   repeatButton.setAttribute('aria-pressed',String(repeatEnabled));
-  document.getElementById('pairDelayValue').textContent=`${pauseBetweenLanguages} giây`;
-  document.getElementById('wordDelayValue').textContent=`${pauseBetweenWords} giây`;
+  updateSpeedSlider('pairSpeedSlider',pauseBetweenLanguages);
+  updateSpeedSlider('wordSpeedSlider',pauseBetweenWords);
+}
+
+function updateSpeedSlider(id,delaySeconds){
+  const slider=document.getElementById(id);
+  const speedLevel=1-Math.max(0,Math.min(10,delaySeconds))/10;
+  const percent=`${speedLevel*100}%`;
+  slider.querySelector('.speed-fill').style.height=percent;
+  slider.querySelector('.speed-thumb').style.bottom=percent;
+  slider.setAttribute('aria-valuenow',String(delaySeconds));
+}
+
+function setPauseValue(which,value){
+  const delay=Math.max(0,Math.min(10,Math.round(value*2)/2));
+  if(which==='pair')pauseBetweenLanguages=delay;
+  else pauseBetweenWords=delay;
+  saveListenSettings();
+  updateSettingsUI();
+}
+
+function setupSpeedSliders(){
+  [['pairSpeedSlider','pair'],['wordSpeedSlider','word']].forEach(([id,which])=>{
+    const slider=document.getElementById(id);
+    const setFromPointer=event=>{
+      const bounds=slider.getBoundingClientRect();
+      const speedLevel=Math.max(0,Math.min(1,(bounds.bottom-event.clientY)/bounds.height));
+      setPauseValue(which,(1-speedLevel)*10);
+    };
+    slider.addEventListener('pointerdown',event=>{
+      event.preventDefault();
+      slider.setPointerCapture(event.pointerId);
+      setFromPointer(event);
+    });
+    slider.addEventListener('pointermove',event=>{
+      if(slider.hasPointerCapture(event.pointerId))setFromPointer(event);
+    });
+    slider.addEventListener('keydown',event=>{
+      const current=which==='pair'?pauseBetweenLanguages:pauseBetweenWords;
+      if(event.key==='ArrowUp'||event.key==='ArrowRight'){
+        event.preventDefault();setPauseValue(which,current-0.5);
+      }else if(event.key==='ArrowDown'||event.key==='ArrowLeft'){
+        event.preventDefault();setPauseValue(which,current+0.5);
+      }else if(event.key==='Home'){
+        event.preventDefault();setPauseValue(which,10);
+      }else if(event.key==='End'){
+        event.preventDefault();setPauseValue(which,0);
+      }
+    });
+  });
 }
 
 function setListenMode(mode){
@@ -203,11 +266,6 @@ function setListenMode(mode){
   if(!isPlaying&&playOrder[index])box2.textContent=listenMode==='en'?playOrder[index].en:playOrder[index].vi;
 }
 function toggleRepeat(){repeatEnabled=!repeatEnabled;saveListenSettings();updateSettingsUI();}
-function adjustDelay(which,amount){
-  if(which==='pair')pauseBetweenLanguages=Math.max(0,Math.min(10,Math.round((pauseBetweenLanguages+amount)*2)/2));
-  else pauseBetweenWords=Math.max(0,Math.min(10,Math.round((pauseBetweenWords+amount)*2)/2));
-  saveListenSettings();updateSettingsUI();
-}
 
 /* =========================
    WAKE LOCK (FIXED)
@@ -338,14 +396,14 @@ async function run(){
 
     if(index >= playOrder.length){
       if(repeatEnabled){
-        preparePlayOrder();
         index=0;
+        preparePlayOrder();
       }else{
         box2.textContent = "FINISH";
         isPlaying = false;
         btn.textContent = "▶ Start";
         document.getElementById('heroCard').classList.remove('is-playing');
-        index = 0;
+        updateRemainingCount();
         releaseScreen();
         break;
       }
@@ -372,6 +430,7 @@ async function run(){
     await delay(pauseBetweenWords*1000);
 
     index++;
+    updateRemainingCount();
   }
 }
 
@@ -437,6 +496,7 @@ btn.addEventListener("click", () => {
    INIT
 ========================= */
 loadData();
+setupSpeedSliders();
 updateSettingsUI();
 </script>
 

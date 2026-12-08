@@ -18,31 +18,21 @@
     margin:0;
     overflow:hidden;
 }
-html{background:#f5f1e9 url("nen1.png") center center / cover no-repeat}
-
 body{
     font-family:sans-serif;
-
-    background:transparent;
-
+    background-image:url("nen1.png");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
     height:100svh;
     height:100dvh;
-}
-
-
-
-	.background-layer{
-	position:fixed;
-	inset:0;
-	z-index:0;
-	background:url("nen1.png") center/cover no-repeat;
 }
 	.overlay{
     position:fixed;
     inset:0;
 
     background:rgba(0,0,0,0.25);
-    z-index:1;
+    z-index:-1;
 }
 
 
@@ -94,7 +84,7 @@ body{
 	max-height:none;
 	padding:64px 18px 70px;
 	border-radius:28px;
-	background:#103f4c;
+	background:#86a6b1;
 	display:flex;
 	flex-direction:column;
 	align-items:center;
@@ -162,7 +152,6 @@ body{
 
 <body>
 
-<div class="background-layer" aria-hidden="true"></div>
 <div class="overlay"></div>
 
 <div class="app-container">
@@ -191,13 +180,13 @@ body{
 <div class="speed-dialog-overlay" id="speedDialogOverlay" onclick="if(event.target===this)toggleSpeedControls()">
 	<div class="speed-dialog">
 		<div class="speed-row">
-			<div class="speed-slider" id="pairSpeedSlider" role="slider" tabindex="0" aria-label="Điều chỉnh khoảng nghỉ Anh Việt" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1">
+            <div class="speed-slider" id="pairSpeedSlider" role="slider" tabindex="0" aria-label="Điều chỉnh khoảng nghỉ Anh Việt" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
 				<div class="speed-track"><div class="speed-fill"></div><div class="speed-thumb"></div></div>
 			</div>
 			<span class="speed-value" id="pairSpeedValue">1</span>
 		</div>
 		<div class="speed-row">
-			<div class="speed-slider" id="wordSpeedSlider" role="slider" tabindex="0" aria-label="Điều chỉnh khoảng nghỉ giữa các mục" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1">
+            <div class="speed-slider" id="wordSpeedSlider" role="slider" tabindex="0" aria-label="Điều chỉnh khoảng nghỉ giữa các mục" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
 				<div class="speed-track"><div class="speed-fill"></div><div class="speed-thumb"></div></div>
 			</div>
 			<span class="speed-value" id="wordSpeedValue">1</span>
@@ -220,8 +209,8 @@ try{savedListenSettings=JSON.parse(localStorage.getItem('listenSettings')||'null
 let listenMode = savedListenSettings.mode === 'vi' ? 'vi' : 'en';
 let repeatEnabled = savedListenSettings.repeat === true;
 const migrateOldDelayDefaults = savedListenSettings.pairDelay === 0.5 && savedListenSettings.wordDelay === 1.5;
-let pauseBetweenLanguages = migrateOldDelayDefaults ? 1 : Number.isFinite(savedListenSettings.pairDelay) ? savedListenSettings.pairDelay : 1;
-let pauseBetweenWords = migrateOldDelayDefaults ? 1 : Number.isFinite(savedListenSettings.wordDelay) ? savedListenSettings.wordDelay : 1;
+let pauseBetweenLanguages = migrateOldDelayDefaults ? 1 : Number.isFinite(savedListenSettings.pairDelay) ? Math.min(5,savedListenSettings.pairDelay) : 1;
+let pauseBetweenWords = migrateOldDelayDefaults ? 1 : Number.isFinite(savedListenSettings.wordDelay) ? Math.min(5,savedListenSettings.wordDelay) : 1;
 
 let isPlaying = false;
 let isPaused = false;
@@ -253,7 +242,7 @@ function updateSettingsUI(){
 
 function updateSpeedSlider(id,delaySeconds){
   const slider=document.getElementById(id);
-  const speedLevel=Math.max(0,Math.min(10,delaySeconds))/10;
+  const speedLevel=Math.max(0,Math.min(5,delaySeconds))/5;
   const percent=`${speedLevel*100}%`;
   slider.querySelector('.speed-fill').style.width=percent;
   slider.querySelector('.speed-thumb').style.left=percent;
@@ -270,7 +259,7 @@ function toggleSpeedControls(){
 }
 
 function setPauseValue(which,value){
-  const delay=Math.max(0,Math.min(10,Math.round(value*2)/2));
+  const delay=Math.max(0,Math.min(5,Math.round(value*2)/2));
   if(which==='pair')pauseBetweenLanguages=delay;
   else pauseBetweenWords=delay;
   saveListenSettings();
@@ -283,7 +272,7 @@ function setupSpeedSliders(){
     const setFromPointer=event=>{
       const bounds=slider.getBoundingClientRect();
       const speedLevel=Math.max(0,Math.min(1,(event.clientX-bounds.left)/bounds.width));
-      setPauseValue(which,speedLevel*10);
+      setPauseValue(which,speedLevel*5);
     };
     slider.addEventListener('pointerdown',event=>{
       event.preventDefault();
@@ -302,7 +291,7 @@ function setupSpeedSliders(){
       }else if(event.key==='Home'){
         event.preventDefault();setPauseValue(which,0);
       }else if(event.key==='End'){
-        event.preventDefault();setPauseValue(which,10);
+        event.preventDefault();setPauseValue(which,5);
       }
     });
   });

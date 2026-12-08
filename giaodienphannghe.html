@@ -18,21 +18,20 @@
     margin:0;
     overflow:hidden;
 }
+html{background:#f5f1e9 url("nen1.png") center center / cover no-repeat fixed}
 body{
     font-family:sans-serif;
-    background-image:url("nen1.png");
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
+    background:transparent;
     height:100svh;
     height:100dvh;
 }
+.background-layer{position:fixed;inset:0;z-index:0;background:#f5f1e9 url("nen1.png") center/cover no-repeat}
 	.overlay{
     position:fixed;
     inset:0;
 
     background:rgba(0,0,0,0.25);
-    z-index:-1;
+    z-index:1;
 }
 
 
@@ -84,7 +83,7 @@ body{
 	max-height:none;
 	padding:64px 18px 70px;
 	border-radius:28px;
-	background:#86a6b1;
+	background:#667e87;
 	display:flex;
 	flex-direction:column;
 	align-items:center;
@@ -152,6 +151,7 @@ body{
 
 <body>
 
+<div class="background-layer" aria-hidden="true"></div>
 <div class="overlay"></div>
 
 <div class="app-container">
@@ -209,8 +209,9 @@ try{savedListenSettings=JSON.parse(localStorage.getItem('listenSettings')||'null
 let listenMode = savedListenSettings.mode === 'vi' ? 'vi' : 'en';
 let repeatEnabled = savedListenSettings.repeat === true;
 const migrateOldDelayDefaults = savedListenSettings.pairDelay === 0.5 && savedListenSettings.wordDelay === 1.5;
-let pauseBetweenLanguages = migrateOldDelayDefaults ? 1 : Number.isFinite(savedListenSettings.pairDelay) ? Math.min(5,savedListenSettings.pairDelay) : 1;
-let pauseBetweenWords = migrateOldDelayDefaults ? 1 : Number.isFinite(savedListenSettings.wordDelay) ? Math.min(5,savedListenSettings.wordDelay) : 1;
+const migrateOneSecondDefaults = savedListenSettings.pairDelay === 1 && savedListenSettings.wordDelay === 1;
+let pauseBetweenLanguages = migrateOldDelayDefaults || migrateOneSecondDefaults ? 2 : Number.isFinite(savedListenSettings.pairDelay) ? Math.min(5,savedListenSettings.pairDelay) : 2;
+let pauseBetweenWords = migrateOldDelayDefaults || migrateOneSecondDefaults ? 2 : Number.isFinite(savedListenSettings.wordDelay) ? Math.min(5,savedListenSettings.wordDelay) : 2;
 
 let isPlaying = false;
 let isPaused = false;

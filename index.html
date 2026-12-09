@@ -97,7 +97,7 @@
 	.box-1 button{background-image:url("spell.png");}
 	.box-2 button{background-image:url("memorize.png");}
 	.box-3 button{background-image:url("listen.png");}
-	.box-4 button{background-image:url("pronounce.png");}
+	.box-4 button{background-image:url("reading.png");}
 
 
 
@@ -185,7 +185,7 @@
 			<div class="item-box box-1"><button onclick="chooseMode('spell')"></button><span>Spell</span></div>
 			<div class="item-box box-2"><button onclick="chooseMode('memorize')"></button><span>Memorize</span></div>
 			<div class="item-box box-3"><button onclick="chooseMode('listen')"></button><span>Listen</span></div>
-			<div class="item-box box-4"><button onclick="chooseMode('pronounce')"></button><span>Pronounce</span></div>
+			<div class="item-box box-4"><button onclick="chooseMode('reading')" aria-label="Reading"></button><span>Reading</span></div>
 		</div>
 	</div>
 	</div>
@@ -215,7 +215,7 @@
 		localStorage.setItem('wordLists',JSON.stringify(fixed));return fixed;
 	}
 	let wordLists=normalizeLists();
-	function chooseMode(mode){selectedMode=mode;renderMemorizeChoices();document.getElementById('popup').style.display='flex';}
+	function chooseMode(mode){if(mode==='reading'){window.location.href='reading.html';return;}selectedMode=mode;renderMemorizeChoices();document.getElementById('popup').style.display='flex';}
 	function openPopup(){wordLists=normalizeLists();renderLists();document.getElementById('popup').style.display='flex';}
 	function closePopup(){document.getElementById('popup').style.display='none';}
 	document.getElementById('popup').addEventListener('click',e=>{if(e.target.id==='popup')closePopup();});

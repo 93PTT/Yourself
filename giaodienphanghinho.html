@@ -37,45 +37,59 @@ body {
 }
 
 .app-container {
-  max-width: 375px;
-  height: 100vh;
-  margin: auto;
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
+  position:relative;
+  max-width:375px;
+  height:100vh;
+  height:100dvh;
+  box-sizing:border-box;
+  margin:auto;
+  display:flex;
+  justify-content:center;
+  flex-direction:column;
+  padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
 }
 
 .card-1 {
-  width:350px;
-  height:495px;
-  margin:0 auto;
+  position:fixed;
+  top:calc(env(safe-area-inset-top) + 8px);
+  left:50%;
+  width:min(calc(100vw - 24px), 375px);
+  height:min(320px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 120px));
+  min-height:300px;
+  margin:0;
   box-sizing:border-box;
-  border-radius:20px;
-  position:relative;
-  box-shadow:0 8px 20px rgba(0,0,0,0.3);
-  transform: translateY(-135px);
+  border-radius:28px;
+  background:#667e87;
+  border:1px solid rgba(255,255,255,0.3);
+  
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+  transform:translateX(-50%);
+  z-index:2;
 }
 
 .card-2 {
-  width:340px;
+  position:absolute;
+  left:50%;
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);
+  width:min(calc(100vw - 32px), 340px);
   height:60px;
-  margin:0 auto;
+  margin:0;
   box-sizing:border-box;
   background:transparent;
   border-radius:20px;
   padding:10px;
-  display: flex;
-  justify-content: center;
+  display:flex;
+  justify-content:center;
   box-shadow:0 20px 50px rgba(0,0,0,0.38);
-  transform: translateY(70px);
+  transform:translateX(-50%);
+  z-index:3;
 }
 
 .box-1 {
   width:300px;
-  height:100px;
-  margin:auto;
-  margin-top:20px;
+  height:80px;
+  margin:10px auto 0;
+  
   border-radius:20px;
   background:white;
   display:flex;
@@ -118,9 +132,9 @@ body {
 
 .box-2 {
   width:300px;
-  height:100px;
-  margin:10px auto;
-  margin-top:30px;
+  height:80px;
+  margin:12px auto 0;
+  
   border-radius:20px;
   background:white;
   display:flex;
@@ -151,12 +165,12 @@ body {
 
 .box-4 {
   width:200px;
-  height:50px;
+  height:40px;
   position:absolute;
-  left:75px;
-  bottom:10px;
-  margin:auto;
-  margin-top:0;
+  left:50%;
+  bottom:8px;
+  margin:0;
+  transform:translateX(-50%);
   border-radius:10px;
   background:#d9d9d9;
   display:flex;
@@ -216,8 +230,17 @@ body {
   align-items:center;
   justify-content:space-between;
   width:100%;
-  padding:10px 15px 0 5px;
-  gap:10px
+  box-sizing:border-box;
+  padding:10px 16px 0;
+  gap:10px;
+}
+
+.header-row .box-3 {
+  color:#fff;
+}
+
+.card-1 .menu-toggle span {
+  background:#e4f4f6;
 }
 
 .header-row .button-2 {
@@ -225,7 +248,7 @@ body {
   flex:0 0 70px
 }
 
-.header-row .box-3 {
+.box-3 {
   width:90px;
   flex:0 0 90px;
   margin:0;
@@ -233,7 +256,7 @@ body {
   white-space:nowrap;
   font-size:14px;
   position:relative;
-  left:-18px
+  left:0
 }
 
 .button-2 {
@@ -468,24 +491,6 @@ body {
   }
 }
 
-@media (max-width:480px) {
-  .app-container {
-    justify-content:center;
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:env(safe-area-inset-bottom)
-  }
-  .card-1 {
-    height:min(455px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 150px));
-    min-height:420px;
-    flex:0 1 auto;
-    transform:translateY(-135px)
-  }
-  .card-2 {
-    margin:16px auto 0;
-    flex:0 0 60px;
-    transform:translateY(70px)
-  }
-}
 </style>
 </head>
 

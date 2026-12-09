@@ -54,13 +54,14 @@ body {
 }
 
 .panel.home-card {
-  width: 100%;
-  max-width: 355px;
+  width: min(100vw, 375px);
+  max-width: 375px;
+  height: calc(38vh - 12px);
   min-height: 0;
   flex: 0 0 auto;
   align-self: center;
   margin: 40px auto 0;
-  justify-content: center;
+  justify-content: space-between;
   padding: 16px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 28px;
@@ -74,6 +75,30 @@ body {
   width: 100%;
   display: flex;
   gap: 12px;
+  flex: none;
+}
+
+.reading-decoration {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
+.reading-art {
+  width: min(100%, 330px);
+  height: 100%;
+  max-height: 180px;
+  display: grid;
+  place-items: center;
+}
+
+.reading-art svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 7px 5px #102f3833);
 }
 
 .home-option {
@@ -412,6 +437,18 @@ body {
     margin: auto 0;
   }
 }
+
+@media (max-width: 600px) {
+  .panel.home-card {
+    width: min(calc(100vw - 16px), 375px);
+  }
+}
+
+@media (max-height: 700px) {
+  .panel.home-card {
+    height: calc(36vh - 12px);
+  }
+}
 </style>
 </head>
 <body>
@@ -419,6 +456,62 @@ body {
 
   <main class="app">
     <section class="panel home-card" id="homePanel">
+      <div class="reading-decoration" aria-hidden="true">
+        <div class="reading-art">
+          <svg viewBox="0 0 320 180" role="img" aria-label="Nhóm bạn hoạt hình nhiều màu sắc">
+            <ellipse cx="160" cy="169" rx="132" ry="9" fill="#143d4930" />
+
+            <g stroke="#704e4d" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M31 154c3-22 17-34 40-34s38 12 41 34v16H31Z" fill="#f3c96e" />
+              <path d="M191 155c3-24 19-38 45-38s42 14 45 38v15h-90Z" fill="#71aeb9" />
+
+              <path d="M42 94c-4-25 7-48 31-51 23-3 39 15 39 40 0 23-13 43-37 43-21 0-31-13-33-32Z" fill="#f8d8c6" />
+              <path d="M39 81c-8-23 3-51 22-59 8-4 18-3 25 1 13-7 29-1 34 11 9 2 15 13 12 24l-7 18c-9-5-12-16-15-24-8 6-17 9-27 8-12 0-23-5-30-13-1 13-6 23-14 34Z" fill="#b9b4ab" />
+              <path d="M53 53c9-11 18-13 28-12M76 42c10-8 21-7 29-2M104 47c7-4 13-2 18 3" fill="none" stroke="#e8e0d4" stroke-width="4" stroke-linecap="round" />
+              <ellipse cx="60" cy="87" rx="3" ry="4" fill="#514447" stroke="none" />
+              <ellipse cx="87" cy="85" rx="3" ry="4" fill="#514447" stroke="none" />
+              <path d="M67 103c7 5 14 5 20 0" fill="none" stroke="#a76666" stroke-width="2" stroke-linecap="round" />
+              <circle cx="51" cy="98" r="5" fill="#ee9c91" stroke="none" opacity=".65" />
+              <circle cx="96" cy="97" r="5" fill="#ee9c91" stroke="none" opacity=".65" />
+
+              <path d="M211 94c-4-24 8-43 31-45 23-2 38 15 38 39 0 23-13 42-36 42-20 0-30-13-33-36Z" fill="#f7d4bd" />
+              <g fill="#f28e78">
+                <circle cx="211" cy="48" r="16"/><circle cx="230" cy="35" r="18"/>
+                <circle cx="250" cy="31" r="17"/><circle cx="270" cy="38" r="18"/>
+                <circle cx="286" cy="53" r="17"/><circle cx="214" cy="65" r="15"/>
+                <circle cx="278" cy="68" r="15"/>
+              </g>
+              <path d="M221 80c2-4 5-4 7 0M250 79c2-4 5-4 7 0" fill="none" stroke="#554248" stroke-width="3" stroke-linecap="round" />
+              <path d="M232 100c7 7 17 8 25 1" fill="none" stroke="#a76666" stroke-width="2" stroke-linecap="round" />
+
+              <path d="M103 121c-2-31 14-56 49-58 34-2 54 20 53 54-1 34-20 56-52 56-30 0-48-18-50-52Z" fill="#f8d7c5" />
+              <g fill="#f47755">
+                <circle cx="105" cy="76" r="17"/><circle cx="119" cy="60" r="18"/>
+                <circle cx="140" cy="55" r="18"/><circle cx="161" cy="57" r="18"/>
+                <circle cx="181" cy="68" r="18"/><circle cx="194" cy="86" r="17"/>
+                <circle cx="101" cy="99" r="17"/><circle cx="195" cy="107" r="16"/>
+                <circle cx="109" cy="124" r="15"/><circle cx="188" cy="132" r="15"/>
+              </g>
+              <path d="M123 101c3-6 9-6 12 0M160 99c3-6 9-6 12 0" fill="none" stroke="#4b4145" stroke-width="3" stroke-linecap="round" />
+              <rect x="116" y="93" width="30" height="27" rx="9" fill="#f5eee0" stroke="#495057" stroke-width="5" />
+              <rect x="153" y="92" width="30" height="27" rx="9" fill="#f5eee0" stroke="#495057" stroke-width="5" />
+              <path d="M146 104h7M137 135c9 9 22 10 31 0" fill="none" stroke="#a76666" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="119" cy="126" r="6" fill="#ed9589" stroke="none" opacity=".6" />
+              <circle cx="180" cy="125" r="6" fill="#ed9589" stroke="none" opacity=".6" />
+
+              <g fill="#83b9c2">
+                <circle cx="218" cy="113" r="14"/><circle cx="235" cy="104" r="16"/>
+                <circle cx="255" cy="108" r="17"/><circle cx="273" cy="120" r="15"/>
+                <circle cx="217" cy="132" r="14"/><circle cx="274" cy="142" r="14"/>
+              </g>
+              <path d="M230 142c4-4 8-4 11 0M252 141c4-4 8-4 11 0" fill="none" stroke="#4b4145" stroke-width="3" stroke-linecap="round" />
+              <path d="M236 157c8 6 17 6 24 0" fill="none" stroke="#a76666" stroke-width="2" stroke-linecap="round" />
+            </g>
+
+            <path d="m22 52 3 7 7 2-7 3-3 7-3-7-7-3 7-2 3-7ZM294 95l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#ffe09c" stroke="#fff4d5" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
       <div class="home-options">
         <button class="home-option" id="chooseArticle">
           <svg viewBox="0 0 48 48" aria-hidden="true">

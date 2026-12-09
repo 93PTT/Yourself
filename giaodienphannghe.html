@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Yourself</title>
 <link rel="icon" href="logo.png">
@@ -11,533 +12,887 @@
 
 
 <style>
-	*{box-sizing:border-box}
-html, body {
-    width:100%;
-    height:100%;
-    margin:0;
-    overflow:hidden;
-}
-html{background:#f5f1e9 url("nen1.png") center center / cover no-repeat fixed}
-body{
-    font-family:sans-serif;
-    background:transparent;
-    height:100svh;
-    height:100dvh;
-}
-.background-layer{position:fixed;inset:0;z-index:0;background:#f5f1e9 url("nen1.png") center/cover no-repeat}
-	.overlay{
-    position:fixed;
-    inset:0;
+  * {
+    box-sizing: border-box;
+  }
 
-    background:rgba(0,0,0,0.25);
-    z-index:1;
-}
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: sans-serif;
+    background-image: url("nen1.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
 
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    z-index: -1;
+  }
 
-	.app-container{
-    max-width:375px;
+  .app-container {
+    max-width: 375px;
+    height: 100vh;
+    margin: auto;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom) 10px;
+  }
 
-    position:fixed;   /* 🔥 KEY */
-    top:0;
-    left:0;
-    right:0;
-    z-index:2;
-    margin:auto;
+  .card-1 {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-top: calc(env(safe-area-inset-top) + 38vh + 8px);
+  }
 
-    height:100%;
-    height:100svh;
-    height:100dvh;
+  .hero-card {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100vw, 375px);
+    height: calc(38vh - 12px);
+    min-height: 0;
+    max-height: none;
+    padding: 64px 18px 70px;
+    border-radius: 28px;
+    background: #667e87;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: white;
+    flex: none;
+    box-shadow: 0 8px 20px #0002;
+    text-align: center;
+  }
 
-    display:flex;
-    justify-content:center;
-    flex-direction:column;
+  .listen-header {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
 
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:env(safe-area-inset-bottom);
+  .mode-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 0;
+    background: transparent;
+  }
 
-    padding-left:10px;
-    padding-right:10px;
-}
+  .mode-button {
+    width: 56px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 13px;
+    background: #eef3f5;
+    color: #555;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px #0003;
+    cursor: pointer;
+  }
 
-.card-1{
-	width:100%;
-	height:100%;
-	min-height:0;
-	display:flex;
-	flex-direction:column;
-	align-items:center;
-	justify-content:flex-start;
-	gap:12px;
-	padding-top:calc(env(safe-area-inset-top) + 38dvh + 8px);
-}
+  .mode-button.active {
+    background: orange;
+    color: white;
+  }
 
-.hero-card{
-	position:fixed;
-	top:calc(env(safe-area-inset-top) + 8px);
-	left:50%;
-	transform:translateX(-50%);
-	width:min(100vw,375px);
-	height:calc(38dvh - 12px);
-	min-height:0;
-	max-height:none;
-	padding:64px 18px 70px;
-	border-radius:28px;
-	background:#667e87;
-	display:flex;
-	flex-direction:column;
-	align-items:center;
-	justify-content:center;
-	gap:16px;
-	color:white;
-	flex:none;
-	box-shadow:0 8px 20px #0002;
-	text-align:center;
-}
-.listen-header{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:10px;text-align:left}
-.mode-buttons{display:flex;align-items:center;gap:8px;width:auto;padding:0;background:transparent}
-.mode-button{width:56px;height:40px;min-height:40px;padding:0 4px;border:0;border-radius:13px;background:#eef3f5;color:#555;font-size:15px;font-weight:600;box-shadow:0 4px 12px #0003;cursor:pointer}
-.mode-button.active{background:orange;color:white}
-.repeat-toggle{width:70px;height:40px;min-height:40px;font-size:15px;border-radius:13px}
-.repeat-toggle.active{background:orange;color:white;box-shadow:0 0 12px #ffb13b99}
-.remaining-count{flex:1;min-width:0;color:#e5f4f6;font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
-.speed-dialog-overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:20px;background:#0006}
-.speed-dialog-overlay.open{display:flex}
-.speed-dialog{width:min(300px,calc(100vw - 48px));padding:20px 18px;border-radius:18px;background:#fff;box-shadow:0 12px 32px #0004;display:flex;flex-direction:column;gap:18px}
-.speed-row{display:flex;align-items:center;gap:14px}
-.speed-slider{position:relative;flex:1;height:34px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
-.speed-track{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);border-radius:99px;background:#e6eef1;box-shadow:inset 0 1px 3px #0002}
-.speed-fill{position:absolute;left:0;top:0;bottom:0;width:50%;border-radius:inherit;background:linear-gradient(to right,#4ca9bd,#8ae3ee)}
-.speed-thumb{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);border:2px solid #d6f8fb;border-radius:50%;background:#12627a;box-shadow:0 2px 7px #0003}
-.speed-value{width:34px;color:#174858;font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.box-2{
-	width:100%;
-	font-size:36px;
-	line-height:1.1;
-	font-weight:700;
-	color:white;
-	text-align:center;
-	overflow-wrap:anywhere;
-}
-.waveform{height:42px;max-width:calc(100% - 82px);display:flex;align-items:center;justify-content:center;gap:3px}
-.waveform i{display:block;width:3px;border-radius:4px;background:#77c9da;height:calc(var(--bar-height)*1px);transform-origin:center;animation:wave .85s ease-in-out infinite alternate;animation-delay:calc(var(--bar-index)*-55ms);opacity:.9}
-.hero-card:not(.is-playing) .waveform i{animation-play-state:paused}
-@keyframes wave{from{transform:scaleY(.48)}to{transform:scaleY(1)}}
-.control{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:130px;padding:0}
-#btn-control{width:100%;min-height:42px;padding:9px 10px;border:0;border-radius:12px;font-size:14px;font-weight:700;background:#ffa21a;color:#111;cursor:pointer}
-.speed-menu-toggle{position:absolute;right:18px;bottom:10px;width:44px;height:44px;border:0;padding:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;touch-action:manipulation;z-index:3}
-.speed-menu-toggle span{display:block;width:25px;height:3px;border-radius:3px;background:#e4f4f6;box-shadow:0 1px 3px #0005;transition:transform .2s,opacity .2s}
-.speed-menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(8px) rotate(45deg)}
-.speed-menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
-.speed-menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-8px) rotate(-45deg)}
-@media(max-height:700px){
-	.app-container{padding-bottom:max(10px,env(safe-area-inset-bottom))}
-	.card-1{gap:10px;padding-top:calc(env(safe-area-inset-top) + 36dvh + 8px)}
-	.hero-card{height:calc(36dvh - 12px);padding:58px 16px 66px;gap:12px}
-	.box-2{font-size:30px}
-}
-@media(max-width:600px){
-	.hero-card{width:min(calc(100vw - 16px),375px)}
-}
-@media(max-width:350px){
-	.listen-header{gap:6px}
-	.mode-buttons{gap:6px}
-	.mode-button{width:50px;font-size:14px}
-	.repeat-toggle{width:62px;font-size:14px}
-	.remaining-count{font-size:13px}
-}
+  .repeat-toggle {
+    width: 70px;
+    height: 40px;
+    min-height: 40px;
+    font-size: 15px;
+    border-radius: 13px;
+  }
+
+  .repeat-toggle.active {
+    background: orange;
+    color: white;
+    box-shadow: 0 0 12px #ffb13b99;
+  }
+
+  .remaining-count {
+    flex: 1;
+    min-width: 0;
+    color: #e5f4f6;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .speed-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #0006;
+  }
+
+  .speed-dialog-overlay.open {
+    display: flex;
+  }
+
+  .speed-dialog {
+    width: min(300px, calc(100vw - 48px));
+    padding: 20px 18px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 32px #0004;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .speed-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .speed-slider {
+    position: relative;
+    flex: 1;
+    height: 34px;
+    touch-action: none;
+    cursor: ew-resize;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .speed-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 8px;
+    transform: translateY(-50%);
+    border-radius: 99px;
+    background: #e6eef1;
+    box-shadow: inset 0 1px 3px #0002;
+  }
+
+  .speed-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    border-radius: inherit;
+    background: linear-gradient(to right, #4ca9bd, #8ae3ee);
+  }
+
+  .speed-thumb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    border: 2px solid #d6f8fb;
+    border-radius: 50%;
+    background: #12627a;
+    box-shadow: 0 2px 7px #0003;
+  }
+
+  .speed-value {
+    width: 34px;
+    color: #174858;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .box-2 {
+    width: 100%;
+    font-size: 36px;
+    line-height: 1.1;
+    font-weight: 700;
+    color: white;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .waveform {
+    height: 42px;
+    max-width: calc(100% - 82px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .waveform i {
+    display: block;
+    width: 3px;
+    border-radius: 4px;
+    background: #77c9da;
+    height: calc(var(--bar-height) * 1px);
+    transform-origin: center;
+    animation: wave 0.85s ease-in-out infinite alternate;
+    animation-delay: calc(var(--bar-index) * -55ms);
+    opacity: 0.9;
+  }
+
+  .hero-card:not(.is-playing) .waveform i {
+    animation-play-state: paused;
+  }
+
+  @keyframes wave {
+    from {
+      transform: scaleY(0.48);
+    }
+
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  .control {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    width: 130px;
+    padding: 0;
+  }
+
+  #btn-control {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    background: #ffa21a;
+    color: #111;
+    cursor: pointer;
+  }
+
+  .speed-menu-toggle {
+    position: absolute;
+    right: 18px;
+    bottom: 10px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    touch-action: manipulation;
+    z-index: 3;
+  }
+
+  .speed-menu-toggle span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    border-radius: 3px;
+    background: #e4f4f6;
+    box-shadow: 0 1px 3px #0005;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .speed-menu-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(8px) rotate(45deg);
+  }
+
+  .speed-menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .speed-menu-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+
+  @media (max-height: 700px) {
+    .app-container {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .card-1 {
+      gap: 10px;
+      padding-top: calc(env(safe-area-inset-top) + 36vh + 8px);
+    }
+
+    .hero-card {
+      height: calc(36vh - 12px);
+      padding: 58px 16px 66px;
+      gap: 12px;
+    }
+
+    .box-2 {
+      font-size: 30px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hero-card {
+      width: min(calc(100vw - 16px), 375px);
+    }
+  }
+
+  @media (max-width: 350px) {
+    .listen-header {
+      gap: 6px;
+    }
+
+    .mode-buttons {
+      gap: 6px;
+    }
+
+    .mode-button {
+      width: 50px;
+      font-size: 14px;
+    }
+
+    .repeat-toggle {
+      width: 62px;
+      font-size: 14px;
+    }
+
+    .remaining-count {
+      font-size: 13px;
+    }
+  }
 </style>
 </head>
 
 <body>
+  <div class="overlay"></div>
 
-<div class="background-layer" aria-hidden="true"></div>
-<div class="overlay"></div>
+  <main class="app-container">
+    <div class="card-1">
+      <div class="hero-card" id="heroCard">
+        <div class="listen-header">
+          <div class="mode-buttons">
+            <button
+              type="button"
+              class="mode-button active"
+              id="modeEnglish"
+              onclick="setListenMode('en')"
+            >
+              Anh
+            </button>
+            <button
+              type="button"
+              class="mode-button"
+              id="modeVietnamese"
+              onclick="setListenMode('vi')"
+            >
+              Việt
+            </button>
+          </div>
+          <button
+            type="button"
+            class="mode-button repeat-toggle"
+            id="repeatButton"
+            aria-label="Bật hoặc tắt lặp lại"
+            aria-pressed="false"
+            onclick="toggleRepeat()"
+          >
+            Lặp lại
+          </button>
+          <div class="remaining-count" id="remainingCount">0 từ còn lại</div>
+        </div>
 
-<div class="app-container">
-	<div class="card-1">
-		<div class="hero-card" id="heroCard">
-			<div class="listen-header">
-				<div class="mode-buttons">
-					<button type="button" class="mode-button active" id="modeEnglish" onclick="setListenMode('en')">Anh</button>
-					<button type="button" class="mode-button" id="modeVietnamese" onclick="setListenMode('vi')">Việt</button>
-				</div>
-				<button type="button" class="mode-button repeat-toggle" id="repeatButton" aria-label="Bật hoặc tắt lặp lại" aria-pressed="false" onclick="toggleRepeat()">Lặp lại</button>
-				<div class="remaining-count" id="remainingCount">0 từ còn lại</div>
-			</div>
-			<div class="box-2" id="box-2">Sẵn sàng</div>
-			<div class="waveform" aria-hidden="true">
-				<i style="--bar-height:12;--bar-index:1"></i><i style="--bar-height:18;--bar-index:2"></i><i style="--bar-height:25;--bar-index:3"></i><i style="--bar-height:17;--bar-index:4"></i><i style="--bar-height:34;--bar-index:5"></i><i style="--bar-height:24;--bar-index:6"></i><i style="--bar-height:40;--bar-index:7"></i><i style="--bar-height:28;--bar-index:8"></i><i style="--bar-height:18;--bar-index:9"></i><i style="--bar-height:33;--bar-index:10"></i><i style="--bar-height:22;--bar-index:11"></i><i style="--bar-height:38;--bar-index:12"></i><i style="--bar-height:28;--bar-index:13"></i><i style="--bar-height:17;--bar-index:14"></i><i style="--bar-height:31;--bar-index:15"></i><i style="--bar-height:23;--bar-index:16"></i><i style="--bar-height:36;--bar-index:17"></i><i style="--bar-height:20;--bar-index:18"></i><i style="--bar-height:28;--bar-index:19"></i><i style="--bar-height:16;--bar-index:20"></i><i style="--bar-height:12;--bar-index:21"></i>
-			</div>
-			<div class="control">
-				<button id="btn-control">▶ Start</button>
-			</div>
-			<button type="button" class="speed-menu-toggle" id="speedMenuToggle" aria-label="Hiện thanh chỉnh tốc độ" aria-expanded="false" onclick="toggleSpeedControls()"><span></span><span></span><span></span></button>
-		</div>
-	</div>
-</div>
+        <div class="box-2" id="box-2">Sẵn sàng</div>
 
-<div class="speed-dialog-overlay" id="speedDialogOverlay" onclick="if(event.target===this)toggleSpeedControls()">
-	<div class="speed-dialog">
-		<div class="speed-row">
-            <div class="speed-slider" id="pairSpeedSlider" role="slider" tabindex="0" aria-label="Điều chỉnh khoảng nghỉ Anh Việt" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
-				<div class="speed-track"><div class="speed-fill"></div><div class="speed-thumb"></div></div>
-			</div>
-			<span class="speed-value" id="pairSpeedValue">1</span>
-		</div>
-		<div class="speed-row">
-            <div class="speed-slider" id="wordSpeedSlider" role="slider" tabindex="0" aria-label="Điều chỉnh khoảng nghỉ giữa các mục" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
-				<div class="speed-track"><div class="speed-fill"></div><div class="speed-thumb"></div></div>
-			</div>
-			<span class="speed-value" id="wordSpeedValue">1</span>
-		</div>
-	</div>
-</div>
+        <div class="waveform" aria-hidden="true">
+          <i style="--bar-height: 12; --bar-index: 1"></i>
+          <i style="--bar-height: 18; --bar-index: 2"></i>
+          <i style="--bar-height: 25; --bar-index: 3"></i>
+          <i style="--bar-height: 17; --bar-index: 4"></i>
+          <i style="--bar-height: 34; --bar-index: 5"></i>
+          <i style="--bar-height: 24; --bar-index: 6"></i>
+          <i style="--bar-height: 40; --bar-index: 7"></i>
+          <i style="--bar-height: 28; --bar-index: 8"></i>
+          <i style="--bar-height: 18; --bar-index: 9"></i>
+          <i style="--bar-height: 33; --bar-index: 10"></i>
+          <i style="--bar-height: 22; --bar-index: 11"></i>
+          <i style="--bar-height: 38; --bar-index: 12"></i>
+          <i style="--bar-height: 28; --bar-index: 13"></i>
+          <i style="--bar-height: 17; --bar-index: 14"></i>
+          <i style="--bar-height: 31; --bar-index: 15"></i>
+          <i style="--bar-height: 23; --bar-index: 16"></i>
+          <i style="--bar-height: 36; --bar-index: 17"></i>
+          <i style="--bar-height: 20; --bar-index: 18"></i>
+          <i style="--bar-height: 28; --bar-index: 19"></i>
+          <i style="--bar-height: 16; --bar-index: 20"></i>
+          <i style="--bar-height: 12; --bar-index: 21"></i>
+        </div>
+
+        <div class="control">
+          <button id="btn-control">▶ Start</button>
+        </div>
+
+        <button
+          type="button"
+          class="speed-menu-toggle"
+          id="speedMenuToggle"
+          aria-label="Hiện thanh chỉnh tốc độ"
+          aria-expanded="false"
+          onclick="toggleSpeedControls()"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div
+    class="speed-dialog-overlay"
+    id="speedDialogOverlay"
+    onclick="if (event.target === this) toggleSpeedControls()"
+  >
+    <div class="speed-dialog">
+      <div class="speed-row">
+        <div
+          class="speed-slider"
+          id="pairSpeedSlider"
+          role="slider"
+          tabindex="0"
+          aria-label="Điều chỉnh khoảng nghỉ Anh Việt"
+          aria-valuemin="0"
+          aria-valuemax="5"
+          aria-valuenow="1"
+        >
+          <div class="speed-track">
+            <div class="speed-fill"></div>
+            <div class="speed-thumb"></div>
+          </div>
+        </div>
+        <span class="speed-value" id="pairSpeedValue">1</span>
+      </div>
+
+      <div class="speed-row">
+        <div
+          class="speed-slider"
+          id="wordSpeedSlider"
+          role="slider"
+          tabindex="0"
+          aria-label="Điều chỉnh khoảng nghỉ giữa các mục"
+          aria-valuemin="0"
+          aria-valuemax="5"
+          aria-valuenow="1"
+        >
+          <div class="speed-track">
+            <div class="speed-fill"></div>
+            <div class="speed-thumb"></div>
+          </div>
+        </div>
+        <span class="speed-value" id="wordSpeedValue">1</span>
+      </div>
+    </div>
+  </div>
 
 <script src="study-random.js"></script>
 <script>
 const box2 = document.getElementById("box-2");
-const btn = document.getElementById("btn-control");
-const remainingCount = document.getElementById('remainingCount');
+const button = document.getElementById("btn-control");
+const remainingCount = document.getElementById("remainingCount");
+const heroCard = document.getElementById("heroCard");
 
 let list = [];
 let playOrder = [];
 let index = 0;
-const selectedKind = localStorage.getItem('selectedKind') || 'word';
+
+const selectedKind = localStorage.getItem("selectedKind") || "word";
 let savedListenSettings = {};
-try{savedListenSettings=JSON.parse(localStorage.getItem('listenSettings')||'null')||{};}catch{}
-let listenMode = savedListenSettings.mode === 'vi' ? 'vi' : 'en';
+try {
+  savedListenSettings = JSON.parse(localStorage.getItem("listenSettings") || "null") || {};
+} catch {
+  savedListenSettings = {};
+}
+
+let listenMode = savedListenSettings.mode === "vi" ? "vi" : "en";
 let repeatEnabled = savedListenSettings.repeat === true;
-const migrateOldDelayDefaults = savedListenSettings.pairDelay === 0.5 && savedListenSettings.wordDelay === 1.5;
-const migrateOneSecondDefaults = savedListenSettings.pairDelay === 1 && savedListenSettings.wordDelay === 1;
-let pauseBetweenLanguages = migrateOldDelayDefaults || migrateOneSecondDefaults ? 2 : Number.isFinite(savedListenSettings.pairDelay) ? Math.min(5,savedListenSettings.pairDelay) : 2;
-let pauseBetweenWords = migrateOldDelayDefaults || migrateOneSecondDefaults ? 2 : Number.isFinite(savedListenSettings.wordDelay) ? Math.min(5,savedListenSettings.wordDelay) : 2;
+
+const migrateOldDelayDefaults =
+  savedListenSettings.pairDelay === 0.5 && savedListenSettings.wordDelay === 1.5;
+const migrateOneSecondDefaults =
+  savedListenSettings.pairDelay === 1 && savedListenSettings.wordDelay === 1;
+
+let pauseBetweenLanguages = migrateOldDelayDefaults || migrateOneSecondDefaults
+  ? 2
+  : Number.isFinite(savedListenSettings.pairDelay)
+    ? Math.min(5, savedListenSettings.pairDelay)
+    : 2;
+let pauseBetweenWords = migrateOldDelayDefaults || migrateOneSecondDefaults
+  ? 2
+  : Number.isFinite(savedListenSettings.wordDelay)
+    ? Math.min(5, savedListenSettings.wordDelay)
+    : 2;
 
 let isPlaying = false;
 let isPaused = false;
 
-function preparePlayOrder(selected){
+function preparePlayOrder() {
   playOrder = shuffleStudyItems(list);
   updateRemainingCount();
 }
 
-function updateRemainingCount(){
-  const unit = selectedKind === 'sentence' ? 'câu' : 'từ';
+function updateRemainingCount() {
+  const unit = selectedKind === "sentence" ? "câu" : "từ";
   const remaining = Math.max(0, playOrder.length - index);
   remainingCount.textContent = `${remaining} ${unit} còn lại`;
 }
 
-function saveListenSettings(){
-  localStorage.setItem('listenSettings',JSON.stringify({mode:listenMode,repeat:repeatEnabled,pairDelay:pauseBetweenLanguages,wordDelay:pauseBetweenWords}));
+function saveListenSettings() {
+  const settings = {
+    mode: listenMode,
+    repeat: repeatEnabled,
+    pairDelay: pauseBetweenLanguages,
+    wordDelay: pauseBetweenWords,
+  };
+  localStorage.setItem("listenSettings", JSON.stringify(settings));
 }
 
-function updateSettingsUI(){
-  document.getElementById('modeEnglish').classList.toggle('active',listenMode==='en');
-  document.getElementById('modeVietnamese').classList.toggle('active',listenMode==='vi');
-  const repeatButton=document.getElementById('repeatButton');
-  repeatButton.classList.toggle('active',repeatEnabled);
-  repeatButton.setAttribute('aria-pressed',String(repeatEnabled));
-  updateSpeedSlider('pairSpeedSlider',pauseBetweenLanguages);
-  updateSpeedSlider('wordSpeedSlider',pauseBetweenWords);
+function updateSettingsUI() {
+  document.getElementById("modeEnglish").classList.toggle("active", listenMode === "en");
+  document.getElementById("modeVietnamese").classList.toggle("active", listenMode === "vi");
+
+  const repeatButton = document.getElementById("repeatButton");
+  repeatButton.classList.toggle("active", repeatEnabled);
+  repeatButton.setAttribute("aria-pressed", String(repeatEnabled));
+
+  updateSpeedSlider("pairSpeedSlider", pauseBetweenLanguages);
+  updateSpeedSlider("wordSpeedSlider", pauseBetweenWords);
 }
 
-function updateSpeedSlider(id,delaySeconds){
-  const slider=document.getElementById(id);
-  const speedLevel=Math.max(0,Math.min(5,delaySeconds))/5;
-  const percent=`${speedLevel*100}%`;
-  slider.querySelector('.speed-fill').style.width=percent;
-  slider.querySelector('.speed-thumb').style.left=percent;
-  const valueId=id==='pairSpeedSlider'?'pairSpeedValue':'wordSpeedValue';
-  document.getElementById(valueId).textContent=Number(delaySeconds).toFixed(1).replace(/\.0$/,'');
-  slider.setAttribute('aria-valuenow',String(delaySeconds));
+function updateSpeedSlider(id, delaySeconds) {
+  const slider = document.getElementById(id);
+  const speedLevel = Math.max(0, Math.min(5, delaySeconds)) / 5;
+  const percent = `${speedLevel * 100}%`;
+
+  slider.querySelector(".speed-fill").style.width = percent;
+  slider.querySelector(".speed-thumb").style.left = percent;
+
+  const valueId = id === "pairSpeedSlider" ? "pairSpeedValue" : "wordSpeedValue";
+  document.getElementById(valueId).textContent = Number(delaySeconds)
+    .toFixed(1)
+    .replace(/\.0$/, "");
+  slider.setAttribute("aria-valuenow", String(delaySeconds));
 }
 
-function toggleSpeedControls(){
-  const open=document.getElementById('speedDialogOverlay').classList.toggle('open');
-  const toggle=document.getElementById('speedMenuToggle');
-  toggle.setAttribute('aria-expanded',String(open));
-  toggle.setAttribute('aria-label',open?'Ẩn thanh chỉnh tốc độ':'Hiện thanh chỉnh tốc độ');
+function toggleSpeedControls() {
+  const overlay = document.getElementById("speedDialogOverlay");
+  const isOpen = overlay.classList.toggle("open");
+  const toggle = document.getElementById("speedMenuToggle");
+
+  toggle.setAttribute("aria-expanded", String(isOpen));
+  toggle.setAttribute(
+    "aria-label",
+    isOpen ? "Ẩn thanh chỉnh tốc độ" : "Hiện thanh chỉnh tốc độ",
+  );
 }
 
-function setPauseValue(which,value){
-  const delay=Math.max(0,Math.min(5,Math.round(value*2)/2));
-  if(which==='pair')pauseBetweenLanguages=delay;
-  else pauseBetweenWords=delay;
+function setPauseValue(which, value) {
+  const delay = Math.max(0, Math.min(5, Math.round(value * 2) / 2));
+  if (which === "pair") {
+    pauseBetweenLanguages = delay;
+  } else {
+    pauseBetweenWords = delay;
+  }
+
   saveListenSettings();
   updateSettingsUI();
 }
 
-function setupSpeedSliders(){
-  [['pairSpeedSlider','pair'],['wordSpeedSlider','word']].forEach(([id,which])=>{
-    const slider=document.getElementById(id);
-    const setFromPointer=event=>{
-      const bounds=slider.getBoundingClientRect();
-      const speedLevel=Math.max(0,Math.min(1,(event.clientX-bounds.left)/bounds.width));
-      setPauseValue(which,speedLevel*5);
+function setupSpeedSliders() {
+  const sliders = [
+    ["pairSpeedSlider", "pair"],
+    ["wordSpeedSlider", "word"],
+  ];
+
+  sliders.forEach(([id, which]) => {
+    const slider = document.getElementById(id);
+
+    const setFromPointer = (event) => {
+      const bounds = slider.getBoundingClientRect();
+      const speedLevel = Math.max(
+        0,
+        Math.min(1, (event.clientX - bounds.left) / bounds.width),
+      );
+      setPauseValue(which, speedLevel * 5);
     };
-    slider.addEventListener('pointerdown',event=>{
+
+    slider.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       slider.setPointerCapture(event.pointerId);
       setFromPointer(event);
     });
-    slider.addEventListener('pointermove',event=>{
-      if(slider.hasPointerCapture(event.pointerId))setFromPointer(event);
+
+    slider.addEventListener("pointermove", (event) => {
+      if (slider.hasPointerCapture(event.pointerId)) setFromPointer(event);
     });
-    slider.addEventListener('keydown',event=>{
-      const current=which==='pair'?pauseBetweenLanguages:pauseBetweenWords;
-      if(event.key==='ArrowUp'||event.key==='ArrowRight'){
-        event.preventDefault();setPauseValue(which,current+0.5);
-      }else if(event.key==='ArrowDown'||event.key==='ArrowLeft'){
-        event.preventDefault();setPauseValue(which,current-0.5);
-      }else if(event.key==='Home'){
-        event.preventDefault();setPauseValue(which,0);
-      }else if(event.key==='End'){
-        event.preventDefault();setPauseValue(which,5);
+
+    slider.addEventListener("keydown", (event) => {
+      const current = which === "pair" ? pauseBetweenLanguages : pauseBetweenWords;
+
+      if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+        event.preventDefault();
+        setPauseValue(which, current + 0.5);
+      } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        setPauseValue(which, current - 0.5);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setPauseValue(which, 0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        setPauseValue(which, 5);
       }
     });
   });
 }
 
-function setListenMode(mode){
-  listenMode=mode;saveListenSettings();updateSettingsUI();
-  if(!isPlaying&&playOrder[index])box2.textContent=listenMode==='en'?playOrder[index].en:playOrder[index].vi;
-}
-function toggleRepeat(){repeatEnabled=!repeatEnabled;saveListenSettings();updateSettingsUI();}
+function setListenMode(mode) {
+  listenMode = mode;
+  saveListenSettings();
+  updateSettingsUI();
 
-document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&document.getElementById('speedDialogOverlay').classList.contains('open')){
+  if (!isPlaying && playOrder[index]) {
+    box2.textContent = listenMode === "en" ? playOrder[index].en : playOrder[index].vi;
+  }
+}
+
+function toggleRepeat() {
+  repeatEnabled = !repeatEnabled;
+  saveListenSettings();
+  updateSettingsUI();
+}
+
+document.addEventListener("keydown", (event) => {
+  const speedDialog = document.getElementById("speedDialogOverlay");
+  if (event.key === "Escape" && speedDialog.classList.contains("open")) {
     toggleSpeedControls();
   }
 });
 
-/* =========================
-   WAKE LOCK (FIXED)
-========================= */
+// Keep the screen awake while listening where the browser supports Wake Lock.
 let wakeLock = null;
 let isWakeLockActive = false;
 
-async function keepScreenOn(){
-  try{
-    if(isWakeLockActive) return; // 🔥 tránh gọi nhiều lần
+async function keepScreenOn() {
+  try {
+    if (isWakeLockActive) return;
 
-    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock = await navigator.wakeLock.request("screen");
     isWakeLockActive = true;
 
-    console.log("Screen locked");
-
-    wakeLock.addEventListener('release', () => {
-      console.log("Screen lock released");
+    wakeLock.addEventListener("release", () => {
       isWakeLockActive = false;
     });
-
-  }catch(err){
-    console.log("WakeLock error:", err);
+  } catch (error) {
+    console.log("WakeLock error:", error);
   }
 }
 
-function releaseScreen(){
-  if(wakeLock && isWakeLockActive){
-    wakeLock.release();
-    wakeLock = null;
-    isWakeLockActive = false;
-  }
+function releaseScreen() {
+  if (!wakeLock || !isWakeLockActive) return;
+
+  wakeLock.release();
+  wakeLock = null;
+  isWakeLockActive = false;
 }
 
-// iOS releases Screen Wake Lock when the page is backgrounded. Reacquire
-// it when Chrome becomes visible again; it cannot prevent a manual lock.
+// iOS releases Wake Lock when the page is backgrounded; reacquire it when visible.
 document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && isPlaying && !isPaused){
+  if (document.visibilityState === "visible" && isPlaying && !isPaused) {
     keepScreenOn();
   }
 });
 
-/* =========================
-   LOAD DATA
-========================= */
-function loadData(){
+function loadData() {
   try {
     const selected = JSON.parse(localStorage.getItem("selectedList"));
 
-    if(!selected || !Array.isArray(selected.words)){
+    if (!selected || !Array.isArray(selected.words)) {
       box2.textContent = "NO LIST SELECTED";
       return;
     }
 
     list = selected.words;
-    preparePlayOrder(selected);
+    preparePlayOrder();
     box2.textContent = playOrder.length
-      ? (listenMode==='en'?playOrder[0].en:playOrder[0].vi)
+      ? listenMode === "en"
+        ? playOrder[0].en
+        : playOrder[0].vi
       : "Danh sách chưa có dữ liệu hợp lệ";
-
-  } catch (e) {
+  } catch {
     box2.textContent = "LOAD ERROR";
   }
 }
 
-/* =========================
-   SPEAK (ENGLISH ONLY)
-========================= */
-function speak(text, lang = "en-US"){
-  return new Promise(resolve => {
-
-    if(!text){
+function speak(text, language = "en-US") {
+  return new Promise((resolve) => {
+    if (!text) {
       resolve();
       return;
     }
 
     speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language;
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    utterance.onend = () => resolve();
+    utterance.onerror = () => resolve();
 
-    const u = new SpeechSynthesisUtterance(text);
-
-    u.lang = lang;
-    u.rate = 1;
-    u.pitch = 1;
-    u.volume = 1;
-
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-
-    speechSynthesis.speak(u);
+    speechSynthesis.speak(utterance);
   });
 }
 
-/* =========================
-   DELAY
-========================= */
-function delay(ms){
-  return new Promise(r => setTimeout(r, ms));
+function delay(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-/* =========================
-   WAIT RESUME
-========================= */
-function waitUntilResume(){
-  return new Promise(resolve => {
-    const t = setInterval(()=>{
-      if(!isPaused){
-        clearInterval(t);
+function waitUntilResume() {
+  return new Promise((resolve) => {
+    const timer = setInterval(() => {
+      if (!isPaused) {
+        clearInterval(timer);
         resolve();
       }
-    },200);
+    }, 200);
   });
 }
 
-/* =========================
-   MAIN LOOP
-========================= */
-async function run(){
-
-  if(!playOrder.length){
+async function run() {
+  if (!playOrder.length) {
     box2.textContent = "Danh sách chưa có dữ liệu hợp lệ";
     return;
   }
 
   isPlaying = true;
-  document.getElementById('heroCard').classList.add('is-playing');
+  heroCard.classList.add("is-playing");
 
-  while(isPlaying){
-
-    if(index >= playOrder.length){
-      if(repeatEnabled){
-        index=0;
+  while (isPlaying) {
+    if (index >= playOrder.length) {
+      if (repeatEnabled) {
+        index = 0;
         preparePlayOrder();
-      }else{
+      } else {
         box2.textContent = "FINISH";
         isPlaying = false;
-        btn.textContent = "▶ Start";
-        document.getElementById('heroCard').classList.remove('is-playing');
+        button.textContent = "▶ Start";
+        heroCard.classList.remove("is-playing");
         updateRemainingCount();
         releaseScreen();
         break;
       }
     }
 
-    if(isPaused) await waitUntilResume();
-    if(!isPlaying)break;
+    if (isPaused) await waitUntilResume();
+    if (!isPlaying) break;
 
     const item = playOrder[index];
-	const firstText=listenMode==='en'?item.en:item.vi;
-	const secondText=listenMode==='en'?item.vi:item.en;
-	const firstLang=listenMode==='en'?'en-US':'vi-VN';
-	const secondLang=listenMode==='en'?'vi-VN':'en-US';
+    const firstText = listenMode === "en" ? item.en : item.vi;
+    const secondText = listenMode === "en" ? item.vi : item.en;
+    const firstLanguage = listenMode === "en" ? "en-US" : "vi-VN";
+    const secondLanguage = listenMode === "en" ? "vi-VN" : "en-US";
 
-	box2.textContent = firstText;
-	await speak(firstText,firstLang);
-    if(!isPlaying) break;
-    await delay(pauseBetweenLanguages*1000);
-    if(isPaused) await waitUntilResume();
-    if(!isPlaying) break;
-	box2.textContent = secondText;
-	await speak(secondText,secondLang);
-    if(!isPlaying) break;
-    await delay(pauseBetweenWords*1000);
+    box2.textContent = firstText;
+    await speak(firstText, firstLanguage);
+    if (!isPlaying) break;
 
+    await delay(pauseBetweenLanguages * 1000);
+    if (isPaused) await waitUntilResume();
+    if (!isPlaying) break;
+
+    box2.textContent = secondText;
+    await speak(secondText, secondLanguage);
+    if (!isPlaying) break;
+
+    await delay(pauseBetweenWords * 1000);
     index++;
     updateRemainingCount();
   }
 }
 
-/* =========================
-   START
-========================= */
-function start(){
-
-  if(isPlaying) return;
-
-  if(index >= playOrder.length){
-    index = 0;
-  }
+function start() {
+  if (isPlaying) return;
+  if (index >= playOrder.length) index = 0;
 
   isPaused = false;
-  if(index === 0){
-    const selected = JSON.parse(localStorage.getItem('selectedList') || 'null');
+  if (index === 0) {
+    const selected = JSON.parse(localStorage.getItem("selectedList") || "null");
     preparePlayOrder(selected);
-    if(playOrder[0])box2.textContent=listenMode==='en'?playOrder[0].en:playOrder[0].vi;
+    if (playOrder[0]) {
+      box2.textContent = listenMode === "en" ? playOrder[0].en : playOrder[0].vi;
+    }
   }
 
   keepScreenOn();
 
-  // unlock iOS
-  const u = new SpeechSynthesisUtterance(" ");
-  speechSynthesis.speak(u);
-
+  // Unlock speech synthesis on iOS after the user's tap.
+  const unlockUtterance = new SpeechSynthesisUtterance(" ");
+  speechSynthesis.speak(unlockUtterance);
   run();
 }
 
-/* =========================
-   BUTTON
-========================= */
-btn.addEventListener("click", () => {
-
-  if(!isPlaying){
-    if(!playOrder.length){
+button.addEventListener("click", () => {
+  if (!isPlaying) {
+    if (!playOrder.length) {
       box2.textContent = "Danh sách chưa có dữ liệu hợp lệ";
       return;
     }
+
     start();
-    btn.textContent = "❚❚ Pause";
+    button.textContent = "❚❚ Pause";
     return;
   }
 
-  if(isPaused){
+  if (isPaused) {
     speechSynthesis.resume();
     isPaused = false;
-    btn.textContent = "❚❚ Pause";
-    document.getElementById('heroCard').classList.add('is-playing');
-  }else{
-    speechSynthesis.pause();
-    isPaused = true;
-    btn.textContent = "▶ Start";
-    document.getElementById('heroCard').classList.remove('is-playing');
-
-    releaseScreen(); // 🔥 pause là thả luôn
+    button.textContent = "❚❚ Pause";
+    heroCard.classList.add("is-playing");
+    return;
   }
 
+  speechSynthesis.pause();
+  isPaused = true;
+  button.textContent = "▶ Start";
+  heroCard.classList.remove("is-playing");
+  releaseScreen();
 });
 
-/* =========================
-   INIT
-========================= */
 loadData();
 setupSpeedSliders();
 updateSettingsUI();

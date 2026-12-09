@@ -46,17 +46,6 @@ body {
   gap: 12px;
 }
 
-.topbar {
-  width: 100%;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #fff;
-  text-shadow: 0 2px 8px #0007;
-}
-
-.back,
 .size-btn,
 .home-option {
   border: 0;
@@ -64,38 +53,10 @@ body {
   font: inherit;
 }
 
-.back {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: #ffffffdf;
-  color: #164451;
-  font-size: 23px;
-  box-shadow: 0 5px 16px #0002;
-}
-
-.heading {
-  min-width: 0;
-  flex: 1;
-}
-
-.heading h1 {
-  font-size: 23px;
-  line-height: 1.1;
-  margin: 0;
-  font-weight: 750;
-}
-
-.heading p {
-  margin: 4px 0 0;
-  font-size: 12px;
-  opacity: 0.9;
-}
-
 .panel.home-card {
   width: 100%;
   max-width: 355px;
-  min-height: 190px;
+  min-height: 0;
   flex: 0 0 auto;
   align-self: center;
   margin: 0 auto;
@@ -103,7 +64,7 @@ body {
   padding: 20px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.15);
+  background: #667e87;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
@@ -128,7 +89,7 @@ body {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 17px;
   transition: transform 0.12s, background 0.12s;
 }
 
@@ -154,7 +115,6 @@ body {
 }
 
 .panel[hidden],
-.topbar[hidden],
 .floating-back[hidden] {
   display: none;
 }
@@ -461,25 +421,16 @@ body {
   <div class="shade"></div>
 
   <main class="app">
-    <header class="topbar" id="topbar" hidden>
-      <button class="back" id="backButton" aria-label="Quay lại">‹</button>
-      <div class="heading">
-        <h1 id="pageTitle">Reading</h1>
-        <p id="pageSubtitle">Bài đọc của bạn</p>
-      </div>
-    </header>
-
     <section class="panel home-card" id="homePanel">
       <div class="home-options">
-        <button class="home-option" id="chooseArticle">Chọn bài đọc</button>
-        <button class="home-option" id="addArticle">Thêm bài đọc</button>
+        <button class="home-option" id="chooseArticle">Chọn bài</button>
+        <button class="home-option" id="addArticle">Thêm bài</button>
       </div>
     </section>
 
     <section class="panel" id="listPanel" hidden>
       <div class="section-head">
         <h2>Chọn bài đọc</h2>
-        <p id="storageStatus">Các bài đã lưu trên thiết bị.</p>
       </div>
       <div class="article-list" id="articleList"></div>
     </section>
@@ -555,7 +506,6 @@ const $ = (id) => document.getElementById(id);
 const listPanel = $("listPanel");
 const readerPanel = $("readerPanel");
 const homePanel = $("homePanel");
-const topbar = $("topbar");
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -602,51 +552,16 @@ async function getArticles() {
   return articles.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-function formatBytes(bytes) {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "0 MB";
-
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let value = bytes;
-  let index = 0;
-
-  while (value >= 1024 && index < units.length - 1) {
-    value /= 1024;
-    index++;
-  }
-
-  const formatted = value >= 10 || index === 0 ? Math.round(value) : value.toFixed(1);
-  return `${formatted} ${units[index]}`;
-}
-
-async function updateStorageStatus(count) {
-  let status = `${count} bài đã lưu trên thiết bị`;
-
-  if (navigator.storage?.estimate) {
-    try {
-      const estimate = await navigator.storage.estimate();
-      if (Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage)) {
-        status += ` · bộ nhớ trình duyệt dùng khoảng ${formatBytes(estimate.usage)} / ${formatBytes(estimate.quota)}`;
-      }
-    } catch {
-      // Storage estimates are optional and may be unavailable in some browsers.
-    }
-  }
-
-  $("storageStatus").textContent = status;
-}
-
 async function renderArticles() {
   const host = $("articleList");
   host.replaceChildren();
 
   try {
     const articles = await getArticles();
-    updateStorageStatus(articles.length);
-
     if (!articles.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "Chưa có bài đọc nào. Bấm dấu + để dán bài đầu tiên.";
+      empty.textContent = "Chưa có bài đọc nào.";
       host.append(empty);
       return;
     }
@@ -803,7 +718,6 @@ function showArticle(article) {
   listPanel.hidden = true;
   readerPanel.hidden = false;
   readerPanel.classList.add("reading-only");
-  topbar.hidden = true;
   $("readerBack").hidden = false;
 }
 
@@ -812,9 +726,6 @@ function showArticleList() {
   readerPanel.classList.remove("reading-only");
   homePanel.hidden = true;
   listPanel.hidden = false;
-  topbar.hidden = false;
-  $("pageTitle").textContent = "Reading";
-  $("pageSubtitle").textContent = "Chọn bài trong thư viện";
   $("readerBack").hidden = true;
   renderArticles();
 }
@@ -825,7 +736,6 @@ function showHome() {
   readerPanel.classList.remove("reading-only");
   listPanel.hidden = true;
   homePanel.hidden = false;
-  topbar.hidden = true;
   $("readerBack").hidden = true;
 }
 
@@ -837,13 +747,6 @@ $("editorModal").addEventListener("click", (event) => {
   if (event.target === $("editorModal")) closeEditor();
 });
 
-$("backButton").onclick = () => {
-  if (!listPanel.hidden) {
-    showHome();
-  } else {
-    location.href = "index.html";
-  }
-};
 $("readerBack").onclick = showArticleList;
 $("smaller").onclick = () => {
   fontSize = Math.max(14, fontSize - 1);

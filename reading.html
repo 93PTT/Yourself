@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Reading | Yourself</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;font-family:sans-serif;background-image:url("nen1.png");background-size:cover;background-position:center;background-repeat:no-repeat;color:#183943}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:-1}
+.app{width:100%;height:100dvh;max-width:375px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px);gap:12px}
+.topbar{width:100%;flex:none;display:flex;align-items:center;gap:12px;color:#fff;text-shadow:0 2px 8px #0007}
+.back,.size-btn,.home-option{border:0;cursor:pointer;font:inherit}
+.back{width:42px;height:42px;border-radius:14px;background:#ffffffdf;color:#164451;font-size:23px;box-shadow:0 5px 16px #0002}
+.heading{min-width:0;flex:1}.heading h1{font-size:23px;line-height:1.1;margin:0;font-weight:750}.heading p{margin:4px 0 0;font-size:12px;opacity:.9}
+.panel.home-card{width:100%;max-width:355px;min-height:190px;flex:0 0 auto;justify-content:center;padding:20px;border:1px solid rgba(255,255,255,.3);border-radius:28px;background:rgba(255,255,255,.15);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.home-options{width:100%;display:flex;gap:12px}
+.home-option{flex:1;min-width:0;min-height:92px;border-radius:20px;padding:14px 8px;background:#ffffffed;color:#174858;box-shadow:0 7px 20px #0002;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:transform .12s,background .12s}
+.home-option:active{transform:scale(.97);background:#ffa21a;color:#19343c}
+.panel{width:100%;min-height:0;flex:1;border:1px solid #ffffff8c;border-radius:24px;background:#ffffffdf;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 34px #0003;overflow:hidden;display:flex;flex-direction:column}
+.panel[hidden]{display:none}
+.topbar[hidden],.floating-back[hidden]{display:none}
+.section-head{padding:16px 18px 10px;flex:none}.section-head h2{margin:0;font-size:18px;color:#174858}.section-head p{margin:4px 0 0;color:#657a80;font-size:13px}
+.article-list{overflow:auto;overscroll-behavior:contain;padding:0 12px 14px;flex:1}
+.article{display:flex;align-items:center;gap:8px;margin-top:9px;padding:12px;border-radius:16px;background:#f0f5f6;border:1px solid #e1eaec}
+.article-open{border:0;background:transparent;text-align:left;min-width:0;flex:1;color:#183943;cursor:pointer;padding:0}
+.article-title{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.delete{border:0;background:#fff;color:#a34b4b;border-radius:10px;width:36px;height:36px;font-size:17px;cursor:pointer}
+.empty{margin:20px 6px;padding:22px 16px;text-align:center;color:#667d83;background:#f4f7f7;border-radius:18px;line-height:1.5}
+.size-btn{height:34px;min-width:36px;border-radius:11px;background:#e9f0f2;color:#174858;font-weight:700}.reader-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 20px 28px;font-size:18px;line-height:1.9;color:#273b40;white-space:normal;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.reader-panel.reading-only{position:relative;background:#ffffffdf;border:1px solid #ffffff9c;box-shadow:0 12px 34px #0003}
+.reader-panel.reading-only .reader-content{padding-top:60px}
+.reader-panel.reading-only .reader-tools,.reader-panel.reading-only .hint{display:none}
+.floating-back{position:fixed;top:calc(env(safe-area-inset-top) + 15px);left:16px;z-index:4;width:42px;height:42px;border:1px solid #ffffffad;border-radius:14px;background:#fffffff0;color:#174858;font-size:24px;box-shadow:0 5px 16px #0003;cursor:pointer}
+.reader-content p{margin:0 0 1.15em}.vocab-word{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#3f899a;text-underline-offset:4px;border-radius:3px}.vocab-word:active{background:#ccebf0}
+.hint{padding:10px 18px 14px;color:#6b7e83;font-size:12px;flex:none}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.open{display:flex}.form{width:min(460px,100%);max-height:92dvh;overflow:auto;border-radius:24px;background:#fff;padding:20px;box-shadow:0 16px 48px #0005}.form h2{margin:0 0 14px;font-size:20px;color:#174858}.form label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px;color:#42585e}.form input,.form textarea{width:100%;border:1px solid #d5e0e3;border-radius:13px;padding:12px;font:inherit;font-size:16px;outline:none}.form input:focus,.form textarea:focus{border-color:#3e99aa;box-shadow:0 0 0 3px #3e99aa25}.form textarea{height:min(42dvh,360px);resize:vertical;line-height:1.5}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}.form-actions button{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer}.cancel{background:#eaf0f1;color:#35545d}.save{background:#ffa21a;color:#172d33}.meaning{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:min(380px,calc(100vw - 32px));padding:13px 16px;border-radius:16px;background:#123f4c;color:#fff;box-shadow:0 8px 28px #0005;display:none}.meaning.show{display:block;animation:pop .15s ease-out}.meaning strong{display:block;font-size:16px}.meaning span{display:block;margin-top:3px;color:#dcf3f5;font-size:14px}@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(min-width:700px){.app{padding-top:20px;padding-bottom:20px}.panel{max-height:850px;margin:auto 0}}
+</style>
+</head>
+<body>
+<div class="shade"></div>
+<main class="app">
+  <header class="topbar" id="topbar" hidden>
+    <button class="back" id="backButton" aria-label="Quay lại">‹</button>
+    <div class="heading"><h1 id="pageTitle">Reading</h1><p id="pageSubtitle">Bài đọc của bạn</p></div>
+  </header>
+  <section class="panel home-card" id="homePanel">
+    <div class="home-options">
+      <button class="home-option" id="chooseArticle">Chọn bài đọc</button>
+      <button class="home-option" id="addArticle">Thêm bài đọc</button>
+    </div>
+  </section>
+  <section class="panel" id="listPanel" hidden>
+    <div class="section-head"><h2>Chọn bài đọc</h2><p id="storageStatus">Các bài đã lưu trên thiết bị.</p></div>
+    <div class="article-list" id="articleList"></div>
+  </section>
+  <section class="panel reader-panel" id="readerPanel" hidden>
+    <div class="reader-tools"><div class="read-title" id="readerTitle"></div><button class="size-btn" id="smaller" aria-label="Thu nhỏ chữ">A−</button><button class="size-btn" id="larger" aria-label="Phóng to chữ">A+</button></div>
+    <article class="reader-content" id="readerContent"></article>
+    <div class="hint">Từ có gạch chấm là từ trong danh sách đã lưu. Chạm vào từ để xem nghĩa.</div>
+  </section>
+</main>
+<button class="floating-back" id="readerBack" aria-label="Quay lại danh sách bài" hidden>‹</button>
+
+<div class="modal" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+  <form class="form" id="articleForm">
+    <h2 id="editorTitle">Thêm bài đọc</h2>
+    <label for="articleName">Tên bài</label><input id="articleName" maxlength="140" placeholder="Ví dụ: A day in London" required>
+    <label for="articleText">Nội dung bài đọc</label><textarea id="articleText" placeholder="Dán nội dung bài đọc vào đây…" required></textarea>
+    <div class="form-actions"><button type="button" class="cancel" id="cancelEdit">Hủy</button><button type="submit" class="save">Lưu bài</button></div>
+  </form>
+</div>
+<div class="meaning" id="meaning"><strong></strong><span></span></div>
+
+<script>
+const DB_NAME='yourself-reading';
+const STORE_NAME='articles';
+let db;
+let databaseReady;
+let activeArticle=null;
+let fontSize=18;
+let meaningTimer;
+const $=id=>document.getElementById(id);
+const listPanel=$('listPanel'),readerPanel=$('readerPanel');
+const homePanel=$('homePanel'),topbar=$('topbar');
+
+function openDatabase(){return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB không được hỗ trợ trên trình duyệt này.'));return;}
+  const request=indexedDB.open(DB_NAME,1);
+  request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains(STORE_NAME))database.createObjectStore(STORE_NAME,{keyPath:'id'});};
+  request.onsuccess=()=>{db=request.result;resolve(db);};request.onerror=()=>reject(request.error||new Error('Không mở được kho lưu bài đọc.'));
+});}
+function storeRequest(mode,operation){return new Promise((resolve,reject)=>{try{const tx=db.transaction(STORE_NAME,mode);const req=operation(tx.objectStore(STORE_NAME));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error||new Error('Không lưu được bài đọc.'));}catch(e){reject(e);}});}
+async function getArticles(){return (await storeRequest('readonly',store=>store.getAll())).sort((a,b)=>b.updatedAt-a.updatedAt);}
+function formatDate(timestamp){try{return new Intl.DateTimeFormat('vi-VN',{dateStyle:'medium'}).format(new Date(timestamp));}catch{return '';}}
+function formatBytes(bytes){if(!Number.isFinite(bytes)||bytes<=0)return '0 MB';const units=['B','KB','MB','GB','TB'];let value=bytes,index=0;while(value>=1024&&index<units.length-1){value/=1024;index++;}return `${value>=10||index===0?Math.round(value):value.toFixed(1)} ${units[index]}`;}
+async function updateStorageStatus(count){let status=`${count} bài đã lưu trên thiết bị`;
+  if(navigator.storage?.estimate){try{const estimate=await navigator.storage.estimate();if(Number.isFinite(estimate.quota)&&Number.isFinite(estimate.usage))status+=` · bộ nhớ trình duyệt dùng khoảng ${formatBytes(estimate.usage)} / ${formatBytes(estimate.quota)}`;}catch{}}
+  $('storageStatus').textContent=status;
+}
+async function renderArticles(){
+  const host=$('articleList');host.replaceChildren();
+  try{
+    const articles=await getArticles();updateStorageStatus(articles.length);
+    if(!articles.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Chưa có bài đọc nào. Bấm dấu + để dán bài đầu tiên.';host.append(empty);return;}
+    for(const article of articles){
+      const row=document.createElement('div');row.className='article';
+      const open=document.createElement('button');open.className='article-open';open.type='button';
+      const title=document.createElement('div');title.className='article-title';title.textContent=article.title;
+      open.append(title);open.onclick=()=>showArticle(article);
+      const del=document.createElement('button');del.className='delete';del.type='button';del.textContent='×';del.setAttribute('aria-label',`Xóa ${article.title}`);del.onclick=async()=>{if(confirm(`Xóa bài “${article.title}”?`)){await storeRequest('readwrite',s=>s.delete(article.id));renderArticles();}};
+      row.append(open,del);host.append(row);
+    }
+  }catch(error){host.innerHTML='';const message=document.createElement('div');message.className='empty';message.textContent=`Không mở được kho bài đọc: ${error.message}`;host.append(message);}
+}
+function openEditor(){ $('articleForm').reset();$('editorModal').classList.add('open');setTimeout(()=>$('articleName').focus(),50); }
+function closeEditor(){$('editorModal').classList.remove('open');}
+async function saveArticle(event){event.preventDefault();const title=$('articleName').value.trim(),text=$('articleText').value.trim();if(!title||!text)return;
+  const article={id:crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`,title,text,updatedAt:Date.now()};
+  try{await databaseReady;await storeRequest('readwrite',s=>s.put(article));closeEditor();showArticleList();}catch(error){alert(`Chưa lưu được bài đọc: ${error.message}`);}
+}
+function buildDictionary(){
+  let lists=[];try{lists=JSON.parse(localStorage.getItem('wordLists')||'[]');}catch{}
+  const dictionary=new Map();
+  for(const list of lists){for(const item of (Array.isArray(list?.words)?list.words:[])){
+    const english=String(item?.en||'').trim();const meaning=String(item?.meaning||item?.viMeaning||item?.vi||'').trim();
+    if(!english||!meaning)continue;
+    const key=english.toLocaleLowerCase('en-US').replace(/[’]/g,"'").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu,'');
+    if(key&&!dictionary.has(key))dictionary.set(key,{english,meaning});
+  }}return dictionary;
+}
+function showMeaning(entry){const popup=$('meaning');popup.querySelector('strong').textContent=entry.english;popup.querySelector('span').textContent=entry.meaning;popup.classList.add('show');clearTimeout(meaningTimer);meaningTimer=setTimeout(()=>popup.classList.remove('show'),4200);}
+function showArticle(article){
+  activeArticle=article;$('readerTitle').textContent=article.title;$('readerContent').replaceChildren();
+  const dictionary=buildDictionary();const paragraphs=article.text.split(/\n\s*\n/);
+  for(const paragraphText of paragraphs){if(!paragraphText.trim())continue;const p=document.createElement('p');const tokens=paragraphText.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/g);
+    for(const token of tokens){if(!token)continue;const key=token.toLocaleLowerCase('en-US').replace(/[’]/g,"'");const entry=dictionary.get(key);
+      if(entry){const word=document.createElement('span');word.className='vocab-word';word.textContent=token;word.setAttribute('role','button');word.setAttribute('tabindex','0');word.setAttribute('aria-label',`${token}: chạm để xem nghĩa`);word.onclick=()=>showMeaning(entry);word.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showMeaning(entry);}};p.append(word);}else p.append(document.createTextNode(token));
+    }$('readerContent').append(p);
+  }
+  fontSize=18;$('readerContent').style.fontSize=`${fontSize}px`;homePanel.hidden=true;listPanel.hidden=true;readerPanel.hidden=false;readerPanel.classList.add('reading-only');topbar.hidden=true;$('readerBack').hidden=false;
+}
+function showArticleList(){readerPanel.hidden=true;readerPanel.classList.remove('reading-only');homePanel.hidden=true;listPanel.hidden=false;topbar.hidden=false;$('pageTitle').textContent='Reading';$('pageSubtitle').textContent='Chọn bài trong thư viện';$('readerBack').hidden=true;renderArticles();}
+function showHome(){activeArticle=null;readerPanel.hidden=true;readerPanel.classList.remove('reading-only');listPanel.hidden=true;homePanel.hidden=false;topbar.hidden=true;$('readerBack').hidden=true;}
+$('addArticle').onclick=openEditor;$('chooseArticle').onclick=showArticleList;$('cancelEdit').onclick=closeEditor;$('articleForm').addEventListener('submit',saveArticle);$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor();});
+$('backButton').onclick=()=>{if(!listPanel.hidden)showHome();else location.href='index.html';};$('readerBack').onclick=showArticleList;
+$('smaller').onclick=()=>{fontSize=Math.max(14,fontSize-1);$('readerContent').style.fontSize=`${fontSize}px`;};$('larger').onclick=()=>{fontSize=Math.min(30,fontSize+1);$('readerContent').style.fontSize=`${fontSize}px`;};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('editorModal').classList.contains('open'))closeEditor();else if(activeArticle)showArticleList();else if(!listPanel.hidden)showHome();}});
+databaseReady=openDatabase();databaseReady.then(renderArticles).catch(error=>{const host=$('articleList');host.replaceChildren();const message=document.createElement('div');message.className='empty';message.textContent=`Không thể khởi động lưu trữ bài đọc: ${error.message}`;host.append(message);});
+</script>
+</body>
+</html>

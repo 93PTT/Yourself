@@ -114,8 +114,7 @@ body {
   flex-direction: column;
 }
 
-.panel[hidden],
-.floating-back[hidden] {
+.panel[hidden] {
   display: none;
 }
 
@@ -206,10 +205,11 @@ body {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 22px 20px 28px;
+  padding: 20px;
   font-size: 18px;
   line-height: 1.9;
   color: #273b40;
+  text-align: justify;
   white-space: normal;
   overflow-wrap: anywhere;
   -webkit-user-select: text;
@@ -223,33 +223,17 @@ body {
   box-shadow: 0 12px 34px #0003;
 }
 
-.reader-panel.reading-only .reader-content {
-  padding-top: 60px;
-}
-
 .reader-panel.reading-only .reader-tools,
 .reader-panel.reading-only .hint {
   display: none;
 }
 
-.floating-back {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 15px);
-  left: 16px;
-  z-index: 4;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #ffffffad;
-  border-radius: 14px;
-  background: #fffffff0;
-  color: #174858;
-  font-size: 24px;
-  box-shadow: 0 5px 16px #0003;
-  cursor: pointer;
-}
-
 .reader-content p {
   margin: 0 0 1.15em;
+}
+
+.reader-content p:last-child {
+  margin-bottom: 0;
 }
 
 .vocab-word {
@@ -447,15 +431,6 @@ body {
       </div>
     </section>
   </main>
-
-  <button
-    class="floating-back"
-    id="readerBack"
-    aria-label="Quay lại danh sách bài"
-    hidden
-  >
-    ‹
-  </button>
 
   <div
     class="modal"
@@ -718,7 +693,6 @@ function showArticle(article) {
   listPanel.hidden = true;
   readerPanel.hidden = false;
   readerPanel.classList.add("reading-only");
-  $("readerBack").hidden = false;
 }
 
 function showArticleList() {
@@ -726,7 +700,6 @@ function showArticleList() {
   readerPanel.classList.remove("reading-only");
   homePanel.hidden = true;
   listPanel.hidden = false;
-  $("readerBack").hidden = true;
   renderArticles();
 }
 
@@ -736,7 +709,6 @@ function showHome() {
   readerPanel.classList.remove("reading-only");
   listPanel.hidden = true;
   homePanel.hidden = false;
-  $("readerBack").hidden = true;
 }
 
 $("addArticle").onclick = openEditor;
@@ -747,7 +719,6 @@ $("editorModal").addEventListener("click", (event) => {
   if (event.target === $("editorModal")) closeEditor();
 });
 
-$("readerBack").onclick = showArticleList;
 $("smaller").onclick = () => {
   fontSize = Math.max(14, fontSize - 1);
   $("readerContent").style.fontSize = `${fontSize}px`;

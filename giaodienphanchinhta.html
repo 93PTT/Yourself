@@ -22,7 +22,7 @@ body {
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: -1; }
 .app-container { position: relative; width: min(100%,375px); height: 100vh; margin: auto; }
 .hero-card {
-  position: fixed; top: calc(env(safe-area-inset-top) + 3px); bottom: 0; left: 50%;
+  position: fixed; top: calc(env(safe-area-inset-top) + 3px); bottom: 20px; left: 50%;
   width: min(calc(100vw - 24px),375px);
   height: auto; min-height: 0; padding: 0 20px 88px; transform: translateX(-50%);
   border: 1px solid rgba(255,255,255,.3); border-radius: 28px;
@@ -30,9 +30,9 @@ body {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
 }
 .spell-art { position:absolute; inset:0 0 auto; width:100%; height:calc(38vh - 122px); object-fit:cover; object-position:center; z-index:0; }
-.spell-controls { position:absolute; top:calc(38vh - 108px); left:20px; right:20px; display:flex; flex-direction:column; align-items:stretch; gap:26px; z-index:1; }
+.spell-controls { position:absolute; top:calc(38vh - 113px); left:20px; right:20px; display:flex; flex-direction:column; align-items:stretch; gap:21px; z-index:1; }
 .header-row { display:flex; justify-content:flex-end; align-items:center; min-height:35px; }
-.header-row { transform:translateY(-10px); }
+.header-row { transform:translateY(-15px); }
 .remaining-count { color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .box-1,.box-2 {
   width: 100%; height: 118px; flex: 0 0 118px; margin: 0; padding: 12px;
@@ -49,7 +49,7 @@ body {
 .card-main-line { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 16px; font-weight: 700; }
 .card-pos { color: #e34b4b; }
 .card-example { width: 100%; margin-top: 3px; color: #666; font-size: 12px; font-weight: 500; line-height: 1.2; }
-.ipa-row { width:100%; height:44px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.ipa-row { width:100%; height:44px; margin-top:-5px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
 .ipa-box { position:relative; left:auto; top:auto; transform:none; width:auto; height:38px; flex:1; min-width:0; border-radius:10px; background:#d9d9d9; color:#bf0200; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:18px; font-weight:700; white-space:nowrap; }
 .feedback { height: 18px; min-height: 18px; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
 .feedback.correct { color: #d9ffdc; }
@@ -67,9 +67,10 @@ body {
 .action-menu .menu-delete,.action-menu .menu-delete-word { color: #b42323; }
 .menu-backdrop { position: fixed; inset: 0; z-index: 4; display: none; }
 .menu-backdrop.open { display: block; }
-.bottom-actions { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); z-index: 3; width: min(calc(100vw - 32px),340px); height: 56px; padding: 0; border-radius: 0; display: flex; justify-content: center; gap: 10px; background: transparent; box-shadow: none; }
-.bottom-actions button { flex: 1; min-width: 0; border: 0; border-radius: 14px; background: #fff; color: #555; font: 600 15px sans-serif; box-shadow: 0 5px 12px #0002; }
-.bottom-actions button:active { transform: scale(.97); }
+.bottom-actions { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); z-index: 3; width: min(calc(100vw - 32px),340px); height: 64px; padding: 0; display: flex; justify-content: center; gap: 10px; background: transparent; }
+.bottom-actions button { flex: 1; min-width: 0; min-height: 64px; padding: 6px; border: 0; border-radius: 16px; background: #ffffffed; color: #174858; font: 700 15px sans-serif; box-shadow: 0 7px 20px #0002; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transition:transform .12s,background .12s,color .12s; }
+.bottom-actions button svg { width:24px; height:24px; flex:none; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.bottom-actions button:active { transform: scale(.97); background:#ffa21a; color:#19343c; }
 .confirm-overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 18px; background: #0007; }
 .confirm-box { width: min(340px,calc(100vw - 36px)); max-height: min(78dvh,620px); padding: 18px; border-radius: 22px; background: #fff; box-shadow: 0 12px 34px #0004; display: flex; flex-direction: column; color: #174858; }
 .study-list-picker-title { text-align: center; font-size: 18px; font-weight: 700; }
@@ -85,10 +86,12 @@ body {
 .confirm-message { color: #334c54; font-size: 15px; line-height: 1.4; }
 @media (max-height: 700px) {
   .hero-card { padding: 0 16px 86px; }
-  .spell-controls { left:16px; right:16px; gap:24px; }
+  .spell-controls { top:calc(38vh - 113px); left:16px; right:16px; gap:19px; }
   .box-1 { height:110px; flex-basis:110px; }
   .box-2 { height:114px; flex-basis:114px; }
-  .bottom-actions { bottom: 17px; }
+  .bottom-actions { bottom: 17px; height:60px; }
+  .bottom-actions button { min-height:60px; padding:5px; font-size:14px; gap:3px; border-radius:14px; }
+  .bottom-actions button svg { width:22px; height:22px; }
 }
 </style>
 </head>
@@ -129,9 +132,18 @@ body {
       <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
     <nav class="bottom-actions" aria-label="Điều hướng chính tả">
-      <button type="button" onclick="backWord()">Back</button>
-      <button type="button" onclick="speakWord()">Phát âm</button>
-      <button type="button" id="nextButton" onclick="nextWord()">Next</button>
+      <button type="button" onclick="backWord()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+        <span>Back</span>
+      </button>
+      <button type="button" onclick="speakWord()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"></path><path d="M15 9a5 5 0 0 1 0 6"></path><path d="M18 5a10 10 0 0 1 0 14"></path></svg>
+        <span>Speak</span>
+      </button>
+      <button type="button" id="nextButton" onclick="nextWord()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        <span id="nextButtonLabel">Next</span>
+      </button>
     </nav>
   </section>
 </main>
@@ -222,7 +234,7 @@ function renderWord() {
   answerInput.classList.remove('answered');
   answerResult.hidden = true;
   document.getElementById('ipaBox').textContent = '';
-  document.getElementById('nextButton').textContent = 'Next';
+  document.getElementById('nextButtonLabel').textContent = 'Next';
   document.getElementById('remainingCount').textContent = `Còn ${Math.max(0, currentList.length - currentIndex - 1)} ${selectedKind === 'sentence' ? 'câu' : 'từ'}`;
 
   if (!currentList.length || currentIndex >= currentList.length) {
@@ -236,7 +248,7 @@ function renderWord() {
     line.textContent = selectedList?.words?.length ? 'Anh đã học hết danh sách này.' : 'Chọn danh sách khác bằng biểu tượng ở góc trái.';
     answerResult.append(line);
     document.getElementById('remainingCount').textContent = `Còn 0 ${selectedKind === 'sentence' ? 'câu' : 'từ'}`;
-    document.getElementById('nextButton').textContent = selectedList?.words?.length ? 'Học lại' : 'Next';
+    document.getElementById('nextButtonLabel').textContent = selectedList?.words?.length ? 'Học lại' : 'Next';
     return;
   }
 
@@ -285,30 +297,43 @@ function setCardContent(card, mainText, exampleText = '', partOfSpeech = '') {
 function handleEnter(event) {
   if (event.key !== 'Enter') return;
   event.preventDefault();
-  if (answered) { nextWord(); return; }
+  if (answered) {
+    if (isShowingFeedback) return;
+    nextWord();
+    return;
+  }
   if (lessonFinished || isShowingFeedback || !currentList.length) return;
   const item = currentList[currentIndex];
-  const guess = answerInput.value.trim().toLocaleLowerCase();
-  const expected = String(item.en || '').trim().toLocaleLowerCase();
+  const normalizeAnswer = value => String(value || '').trim().replace(/[’]/g, "'").replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
+  const guess = normalizeAnswer(answerInput.value);
+  const expected = normalizeAnswer(item.en);
   if (guess && guess === expected) {
     answered = true;
-    feedback.textContent = 'Chính xác ✔';
-    feedback.className = 'feedback correct';
+    feedback.textContent = '';
+    feedback.className = 'feedback';
     showAnswer(item);
     return;
   }
 
   isShowingFeedback = true;
-  feedback.textContent = 'Chưa đúng, thử lại nhé';
-  feedback.className = 'feedback wrong';
+  answered = true;
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  const shouldWrapToFirst = currentIndex >= currentList.length - 1;
   const wrongItem = currentList.splice(currentIndex, 1)[0];
-  const returnIndex = Math.min(currentIndex + 3, currentList.length);
+  const returnIndex = Math.min(currentIndex + 11, currentList.length);
   currentList.splice(returnIndex, 0, wrongItem);
-  if (currentList.length > 1 && currentIndex >= currentList.length - 1) currentIndex = 0;
-  answerInput.value = '';
+  if (shouldWrapToFirst) currentIndex = 0;
+  showAnswer(wrongItem);
   setTimeout(() => {
-    if (!lessonFinished) renderWord();
-  }, 800);
+    if (lessonFinished) return;
+    if (shouldWrapToFirst) {
+      renderWord();
+      return;
+    }
+    isShowingFeedback = false;
+    nextWord();
+  }, 1000);
 }
 
 async function showAnswer(item) {

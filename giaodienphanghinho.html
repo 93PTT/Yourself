@@ -235,8 +235,8 @@ body {
   color:#fff;
 }
 
-.card-1 .menu-toggle span {
-  background:#e4f4f6;
+.card-1 .menu-toggle svg {
+  fill:#e4f4f6;
 }
 
 .header-row .button-2 {
@@ -288,6 +288,36 @@ body {
   color: white;
 }
 
+.list-picker-action {
+  position:absolute;
+  left:15px;
+  bottom:10px;
+  z-index:5;
+}
+
+.list-picker-toggle {
+  width:44px;
+  height:44px;
+  border:0;
+  padding:0;
+  background:transparent;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.list-picker-toggle svg {
+  width:26px;
+  height:26px;
+  fill:none;
+  stroke:#e4f4f6;
+  stroke-width:2.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  filter:drop-shadow(0 1px 2px #0005);
+}
 .word-actions {
   position:absolute;
   right:15px;
@@ -312,26 +342,16 @@ body {
   transform:translateY(-3px)
 }
 
-.menu-toggle span {
-  display:block;
+.menu-toggle svg {
   width:25px;
-  height:3px;
-  border-radius:3px;
-  background:#555;
-  box-shadow:0 1px 3px #0005;
-  transition:transform .2s,opacity .2s
+  height:25px;
+  fill:#e4f4f6;
+  filter:drop-shadow(0 1px 3px #0005);
+  transition:transform .25s ease;
 }
 
-.menu-toggle[aria-expanded="true"] span:first-child {
-  transform:translateY(8px) rotate(45deg)
-}
-
-.menu-toggle[aria-expanded="true"] span:nth-child(2) {
-  opacity:0
-}
-
-.menu-toggle[aria-expanded="true"] span:last-child {
-  transform:translateY(-8px) rotate(-45deg)
+.menu-toggle[aria-expanded="true"] svg {
+  transform:rotate(35deg);
 }
 
 .action-menu {
@@ -475,6 +495,74 @@ body {
   background:#ddd
 }
 
+.study-list-picker-box {
+  width:min(340px, calc(100vw - 32px));
+  max-height:min(78dvh, 620px);
+  min-width:0;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  text-align:left;
+}
+
+.study-list-picker-title {
+  color:#174858;
+  font-size:18px;
+  font-weight:700;
+  text-align:center;
+}
+
+.study-kind-tabs {
+  display:flex;
+  gap:8px;
+  margin-top:14px;
+}
+
+.study-kind-tab {
+  flex:1;
+  min-height:42px;
+  border:0;
+  border-radius:12px;
+  background:#eef3f5;
+  color:#174858;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.study-kind-tab.active {
+  background:#667e87;
+  color:#fff;
+}
+
+.study-list-items {
+  min-height:0;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+
+.study-list-option {
+  width:100%;
+  min-height:46px;
+  border:0;
+  border-radius:12px;
+  padding:10px 12px;
+  background:#f1f5f6;
+  color:#183943;
+  font:inherit;
+  font-weight:600;
+  text-align:left;
+  cursor:pointer;
+}
+
+.study-list-option.active,
+.study-list-option:active,
+.study-list-option:hover {
+  background:#e3ecef;
+}
 @keyframes pop {
   from {
     transform:scale(0.8);
@@ -507,18 +595,25 @@ body {
 			<div class="box box-1" id="btnO1">Ô 1</div>
 			<div class="box box-2" id="btnO2">Ô 2</div>
 			<div class="box box-4" id="btnO4">Phiên âm</div>
+		<div class="list-picker-action">
+	<button type="button" class="list-picker-toggle" aria-label="Chọn danh sách học" onclick="openStudyListPicker()">
+		<svg viewBox="0 0 32 32" aria-hidden="true">
+			<rect x="4" y="5" width="5" height="5" rx="1"></rect><path d="M14 7.5h14"></path>
+			<rect x="4" y="13.5" width="5" height="5" rx="1"></rect><path d="M14 16h14"></path>
+			<rect x="4" y="22" width="5" height="5" rx="1"></rect><path d="M14 24.5h14"></path>
+		</svg>
+	</button>
+</div>
 		<div class="word-actions">
 			<button
 				type="button"
 				class="menu-toggle"
 				id="actionMenuToggle"
-				aria-label="Mở chức năng"
+				aria-label="Mở tùy chọn"
 				aria-expanded="false"
 				onclick="toggleActionMenu()"
 			>
-				<span></span>
-				<span></span>
-				<span></span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.8h3.4l.6 2.4c.6.2 1.1.5 1.6.9l2.4-.8 2.2 3.8-1.8 1.8v2l1.8 1.8-2.2 3.8-2.4-.8c-.5.4-1 .7-1.6.9l-.6 2.4h-3.4l-.6-2.4c-.6-.2-1.1-.5-1.6-.9l-2.4.8-2.2-3.8 1.8-1.8v-2L3.5 9.1l2.2-3.8 2.4.8c.5-.4 1-.7 1.6-.9l.6-2.4z"></path><circle cx="12" cy="12" r="3.1" fill="#667e87"></circle></svg>
 			</button>
 			<div class="action-menu" id="actionMenu">
 				<button type="button" onclick="closeActionMenu();openMovePicker('word')">Di chuyển từ</button>
@@ -556,11 +651,28 @@ body {
 
 
 
-<script src="study-random.js"></script>
+<div class="confirm-overlay" id="studyListOverlay" onclick="if(event.target===this)closeStudyListPicker()">
+	<div class="confirm-box study-list-picker-box" role="dialog" aria-modal="true" aria-labelledby="studyListPickerTitle">
+		<div class="study-list-picker-title" id="studyListPickerTitle">Chọn danh sách học</div>
+		<div class="study-kind-tabs" id="studyKindTabs"></div>
+		<div class="study-list-items" id="studyListItems"></div>
+		<div class="confirm-actions"><button class="confirm-cancel" type="button" onclick="closeStudyListPicker()">Đóng</button></div>
+	</div>
+</div>
+
+	<script src="study-random.js"></script>
 <script>
-	let selectedList = JSON.parse(localStorage.getItem('selectedList'));
-	const selectedKind = localStorage.getItem('selectedKind') || 'word';
-	const storageKey = selectedKind === 'sentence' ? 'sentenceLists' : 'wordLists';
+		let selectedKind = localStorage.getItem('selectedKind') === 'sentence' ? 'sentence' : 'word';
+	let storageKey = selectedKind === 'sentence' ? 'sentenceLists' : 'wordLists';
+	let selectedList=null;
+	try{selectedList=JSON.parse(localStorage.getItem('selectedList')||'null');}catch{}
+	if(!selectedList){
+		let savedLists=[];try{savedLists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
+		const defaultName=selectedKind==='sentence'?'Câu mới':'Từ mới';
+		selectedList=Array.isArray(savedLists)?savedLists.find(list=>list.name===defaultName):null;
+		if(!selectedList)selectedList={name:defaultName,words:[]};
+		localStorage.setItem('selectedList',JSON.stringify(selectedList));
+	}
 	let currentList = shuffleStudyItems(selectedList?.words || []);
 
 let currentIndex = 0;
@@ -617,23 +729,61 @@ function fitIpaText(){
 	while(box.scrollWidth>box.clientWidth&&size>10){size-=1;box.style.fontSize=`${size}px`;}
 }
 
-function getNormalizedLists(){
+function getNormalizedLists(kind=selectedKind){
+	const key=kind==='sentence'?'sentenceLists':'wordLists';
 	let lists=[];
-	try{lists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
+	try{lists=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
 	if(!Array.isArray(lists))lists=[];
-	const names=selectedKind==='sentence'
-		?['Câu mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa']
-		:['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa'];
+	const names=kind==='sentence'
+		?['Câu mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa','Reading']
+		:['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa','Reading'];
 	const fixed=names.map(name=>{
 		const found=lists.find(list=>list.name===name);
 		return {name,words:Array.isArray(found?.words)?found.words:[]};
 	});
-	lists
-		.filter(list=>!names.includes(list.name)&&!(selectedKind==='sentence'&&list.name==='Từ mới'))
-		.forEach(list=>{
-			if(Array.isArray(list.words))fixed[0].words.push(...list.words);
-		});
+	lists.filter(list=>!names.includes(list.name)&&!(kind==='sentence'&&list.name==='Từ mới'))
+		.forEach(list=>{if(Array.isArray(list.words))fixed[0].words.push(...list.words);});
 	return fixed;
+}
+
+let studyPickerKind=selectedKind;
+function openStudyListPicker(){
+	closeActionMenu();studyPickerKind=selectedKind;renderStudyListPicker();
+	document.getElementById('studyListOverlay').style.display='flex';
+}
+function closeStudyListPicker(){document.getElementById('studyListOverlay').style.display='none';}
+function renderStudyListPicker(){
+	const tabs=document.getElementById('studyKindTabs');tabs.replaceChildren();
+	[['word','Học từ'],['sentence','Học câu']].forEach(([kind,label])=>{
+		const tab=document.createElement('button');tab.type='button';
+		tab.className='study-kind-tab'+(studyPickerKind===kind?' active':'');
+		tab.textContent=label;tab.onclick=()=>{studyPickerKind=kind;renderStudyListPicker();};
+		tabs.appendChild(tab);
+	});
+	const items=document.getElementById('studyListItems');items.replaceChildren();
+	const add=document.createElement('button');add.type='button';add.className='study-list-option';
+	add.textContent=studyPickerKind==='sentence'?'+ Thêm câu mới':'+ Thêm từ mới';
+	add.onclick=()=>{
+		localStorage.setItem('selectedKind',studyPickerKind);
+		localStorage.setItem('selectedMode','memorize');
+		window.location.href=studyPickerKind==='sentence'?'taocau.html':'taodanhsachtu.html';
+	};
+	items.appendChild(add);
+	getNormalizedLists(studyPickerKind).forEach(list=>{
+		const option=document.createElement('button');option.type='button';option.className='study-list-option';
+		option.textContent=`${list.name} (${list.words.length})`;
+		if(studyPickerKind===selectedKind&&list.name===selectedList?.name)option.classList.add('active');
+		option.onclick=()=>selectStudyList(studyPickerKind,list);items.appendChild(option);
+	});
+}
+function selectStudyList(kind,list){
+	selectedKind=kind;storageKey=kind==='sentence'?'sentenceLists':'wordLists';
+	selectedList={name:list.name,words:Array.isArray(list.words)?list.words:[]};
+	localStorage.setItem('selectedKind',selectedKind);
+	localStorage.setItem('selectedMode','memorize');
+	localStorage.setItem('selectedList',JSON.stringify(selectedList));
+	currentList=shuffleStudyItems(selectedList.words);currentIndex=0;showAnswer=false;
+	closeStudyListPicker();renderWord();
 }
 
 function openMovePicker(action){

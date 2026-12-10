@@ -244,6 +244,75 @@ body {
   flex:0 0 64px;
 }
 
+.search-button {
+  width:46px;
+  flex:0 0 46px !important;
+  padding:0;
+}
+
+.search-button svg {
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:#174858;
+  stroke-width:2.4;
+  stroke-linecap:round;
+}
+
+.search-button.active svg { stroke:#fff; }
+
+.word-search-box {
+  width:min(340px,calc(100vw - 32px));
+  max-height:min(78dvh,620px);
+  min-width:0;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  text-align:left;
+}
+
+.word-search-input {
+  width:100%;
+  min-height:46px;
+  margin-top:14px;
+  padding:10px 13px;
+  border:1px solid #d5e1e4;
+  border-radius:12px;
+  outline:none;
+  color:#183943;
+  font:500 16px sans-serif;
+}
+
+.word-search-input:focus { border-color:#667e87; }
+
+.word-search-results {
+  min-height:0;
+  max-height:50dvh;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+
+.word-search-result {
+  width:100%;
+  min-height:48px;
+  padding:9px 12px;
+  border:0;
+  border-radius:12px;
+  background:#f1f5f6;
+  color:#183943;
+  text-align:left;
+  font:500 14px sans-serif;
+  cursor:pointer;
+}
+
+.word-search-result strong { display:block; font-size:15px; }
+.word-search-result span { display:block; margin-top:2px; color:#667e87; }
+.word-search-result small { display:block; margin-top:4px; color:#87979b; font-size:11px; }
+.word-search-empty { padding:12px 4px; color:#667e87; text-align:center; font-size:14px; }
+
 .box-3 {
   width:90px;
   flex:0 0 90px;
@@ -589,6 +658,9 @@ body {
 			<div class="grid-2">
     				<button id="btnAnh" class="button-2 active" onclick="showEnglish()">Anh</button>
 				<button id="btnViet" class="button-2" onclick="showVietnamese()">Việt</button>
+				<button id="wordSearchButton" class="button-2 search-button" type="button" aria-label="Tìm từ" title="Tìm từ" onclick="openWordSearch()">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 5 5"></path></svg>
+				</button>
 			</div>
 			<div class="box box-3" id="btnO3">Từ còn lại</div>
 			</div>
@@ -660,6 +732,15 @@ body {
 	</div>
 </div>
 
+<div class="confirm-overlay" id="wordSearchOverlay" onclick="if(event.target===this)closeWordSearch()">
+	<div class="confirm-box word-search-box" role="dialog" aria-modal="true" aria-labelledby="wordSearchTitle">
+		<div class="study-list-picker-title" id="wordSearchTitle">Tìm từ</div>
+		<input class="word-search-input" id="wordSearchInput" type="search" placeholder="Nhập tiếng Anh hoặc tiếng Việt" autocomplete="off">
+		<div class="word-search-results" id="wordSearchResults"><div class="word-search-empty">Nhập từ cần tìm</div></div>
+		<div class="confirm-actions"><button class="confirm-cancel" type="button" onclick="closeWordSearch()">Đóng</button></div>
+	</div>
+</div>
+
 	<script src="study-random.js"></script>
 <script>
 		let selectedKind = localStorage.getItem('selectedKind') === 'sentence' ? 'sentence' : 'word';
@@ -681,6 +762,7 @@ let showAnswer = false;
 let renderVersion = 0;
 let moveAction = null;
 let deleteAction = 'word';
+let wordSearchMatches = [];
 
 function toggleActionMenu(){
 	const menu=document.getElementById('actionMenu');
@@ -785,6 +867,75 @@ function selectStudyList(kind,list){
 	currentList=shuffleStudyItems(selectedList.words);currentIndex=0;showAnswer=false;
 	closeStudyListPicker();renderWord();
 }
+
+function normalizeSearchText(value){
+	return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').trim();
+}
+function openWordSearch(){
+	closeActionMenu();
+	const overlay=document.getElementById('wordSearchOverlay');
+	const input=document.getElementById('wordSearchInput');
+	document.getElementById('wordSearchButton').classList.add('active');
+	overlay.style.display='flex';
+	input.value='';renderWordSearchResults('');
+	setTimeout(()=>input.focus(),80);
+}
+function closeWordSearch(){
+	document.getElementById('wordSearchOverlay').style.display='none';
+	document.getElementById('wordSearchButton').classList.remove('active');
+	document.getElementById('wordSearchInput').blur();
+}
+function renderWordSearchResults(query){
+	const results=document.getElementById('wordSearchResults');
+	results.replaceChildren();
+	const needle=normalizeSearchText(query);
+	if(!needle){
+		const empty=document.createElement('div');empty.className='word-search-empty';empty.textContent='Nhập từ cần tìm';results.append(empty);wordSearchMatches=[];return;
+	}
+	wordSearchMatches=[];
+	[['word','Từ'],['sentence','Câu']].forEach(([kind,label])=>{
+		getNormalizedLists(kind).forEach(list=>{
+			(list.words||[]).forEach(item=>{
+				if(normalizeSearchText(item.en).includes(needle)||normalizeSearchText(item.viMeaning||item.vi).includes(needle)){
+					wordSearchMatches.push({item,kind,list,label});
+				}
+			});
+		});
+	});
+	wordSearchMatches=wordSearchMatches.slice(0,60);
+	if(!wordSearchMatches.length){
+		const empty=document.createElement('div');empty.className='word-search-empty';empty.textContent='Không tìm thấy trong các danh sách đã lưu';results.append(empty);return;
+	}
+	wordSearchMatches.forEach(match=>{
+		const {item,kind,list,label}=match;
+		const option=document.createElement('button');option.type='button';option.className='word-search-result';
+		const english=document.createElement('strong');english.textContent=item.en||'';
+		const vietnamese=document.createElement('span');vietnamese.textContent=item.viMeaning||item.vi||'';
+		const source=document.createElement('small');source.textContent=`${label} · ${list.name}`;
+		option.append(english,vietnamese,source);
+		option.onclick=()=>jumpToSearchResult(match);
+		results.append(option);
+	});
+}
+function jumpToSearchResult(match){
+	if(!match?.item||!match?.list)return;
+	selectedKind=match.kind;
+	storageKey=selectedKind==='sentence'?'sentenceLists':'wordLists';
+	selectedList={name:match.list.name,words:Array.isArray(match.list.words)?match.list.words:[]};
+	localStorage.setItem('selectedKind',selectedKind);
+	localStorage.setItem('selectedMode','memorize');
+	localStorage.setItem('selectedList',JSON.stringify(selectedList));
+	currentList=shuffleStudyItems(selectedList.words);
+	currentIndex=currentList.findIndex(item=>item.en===match.item.en&&(item.vi||item.viMeaning)===(match.item.vi||match.item.viMeaning));
+	if(currentIndex<0)currentIndex=0;
+	showAnswer=false;closeWordSearch();renderWord();
+}
+
+document.getElementById('wordSearchInput').addEventListener('input',event=>renderWordSearchResults(event.target.value));
+document.getElementById('wordSearchInput').addEventListener('keydown',event=>{
+	if(event.key==='Escape'){closeWordSearch();return;}
+	if(event.key==='Enter'&&wordSearchMatches.length){event.preventDefault();jumpToSearchResult(wordSearchMatches[0]);}
+});
 
 function openMovePicker(action){
 	if(!currentList.length)return;

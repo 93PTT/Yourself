@@ -637,6 +637,199 @@ body {
 .study-list-option:hover {
   background:#e3ecef;
 }
+
+.card-1 {
+  top:calc(env(safe-area-inset-top) + 3px);
+  bottom:20px;
+  height:auto;
+  min-height:0;
+  overflow:hidden;
+}
+
+.memorize-art {
+  position:absolute;
+  inset:0 0 auto;
+  width:100%;
+  height:calc(38vh - 122px);
+  object-fit:cover;
+  object-position:center;
+  z-index:0;
+}
+
+.memorize-controls {
+  position:absolute;
+  top:calc(38vh - 113px);
+  left:20px;
+  right:20px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:21px;
+  z-index:1;
+}
+
+.memorize-controls .header-row {
+  min-height:50px;
+  padding:0;
+  justify-content:flex-start;
+}
+
+.memorize-controls .lower-header-row {
+  flex:1;
+  min-width:0;
+  margin-top:0;
+}
+
+.memorize-controls .grid-2 { gap:8px; }
+
+.memorize-controls .box-1,
+.memorize-controls .box-2 {
+  width:100%;
+  height:118px;
+  flex:0 0 118px;
+  margin:0;
+  padding:12px;
+}
+
+.memorize-controls .box-2 {
+  height:122px;
+  flex-basis:122px;
+  margin-top:-5px;
+}
+
+.memorize-controls .ipa-row {
+  width:100%;
+  height:44px;
+  margin-top:-10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+
+.memorize-controls .list-picker-action,
+.memorize-controls .word-actions {
+  position:relative;
+  inset:auto;
+  z-index:5;
+  flex:0 0 44px;
+}
+
+.memorize-controls .word-actions {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.memorize-controls .box-4 {
+  position:relative;
+  left:auto;
+  top:auto;
+  bottom:auto;
+  transform:none;
+  width:auto;
+  height:38px;
+  flex:1;
+  min-width:0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.remaining-row {
+  min-height:35px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  color:#fff;
+  font-size:15px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.memorize-controls .footer-controls-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:50px;
+  margin-top:-11px;
+}
+
+.card-1 .card-2.grid-1 {
+  position:absolute;
+  left:50%;
+  bottom:17px;
+  width:min(260px,calc(100vw - 80px));
+  height:64px;
+  margin:0;
+  padding:0;
+  transform:translateX(-50%);
+  display:flex;
+  justify-content:center;
+  gap:132px;
+  background:transparent;
+  border-radius:0;
+  box-shadow:none;
+  z-index:3;
+}
+
+.card-1 .button-1 {
+  flex:1;
+  width:auto;
+  height:64px;
+  min-width:0;
+  padding:6px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+  font:700 17px sans-serif;
+  box-shadow:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  transition:transform .12s,color .12s;
+}
+
+.card-1 .button-1 svg {
+  width:26px;
+  height:26px;
+  flex:none;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.card-1 .button-1:active {
+  transform:scale(.97);
+  color:#ffa21a;
+  background:transparent;
+}
+
+.card-1 .button-1:hover {
+  color:#ffa21a;
+  background:transparent;
+}
+
+@media (max-height:700px) {
+  .memorize-controls {
+    top:calc(38vh - 113px);
+    left:16px;
+    right:16px;
+    gap:19px;
+  }
+  .memorize-controls .footer-controls-row { margin-top:-9px; }
+  .memorize-controls .box-1 { height:110px; flex-basis:110px; }
+  .memorize-controls .box-2 { height:114px; flex-basis:114px; }
+  .card-1 .card-2.grid-1 { height:60px; }
+  .card-1 .button-1 { height:60px; font-size:16px; gap:3px; }
+  .card-1 .button-1 svg { width:24px; height:24px; }
+}
+
 @keyframes pop {
   from {
     transform:scale(0.8);
@@ -659,53 +852,56 @@ body {
 	<div class="overlay"></div>
 	<div class="app-container">
 		<div class="card-1">
-			<div class="header-row">
-			<div class="grid-2">
-    				<button id="btnAnh" class="button-2 active" onclick="showEnglish()">Anh</button>
-				<button id="btnViet" class="button-2" onclick="showVietnamese()">Việt</button>
-				<button id="wordSearchButton" class="button-2 search-button" type="button" aria-label="Tìm từ" title="Tìm từ" onclick="openWordSearch()">
-					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 5 5"></path></svg>
+			<img class="memorize-art" src="reading-cover.png" alt="" aria-hidden="true">
+			<div class="memorize-controls">
+				<div class="box box-1" id="btnO1">Ô 1</div>
+				<div class="box box-2" id="btnO2">Ô 2</div>
+				<div class="ipa-row">
+					<div class="list-picker-action">
+						<button type="button" class="list-picker-toggle" aria-label="Chọn danh sách học" onclick="openStudyListPicker()">
+							<svg viewBox="0 0 32 32" aria-hidden="true">
+								<rect x="4" y="5" width="5" height="5" rx="1"></rect><path d="M14 7.5h14"></path>
+								<rect x="4" y="13.5" width="5" height="5" rx="1"></rect><path d="M14 16h14"></path>
+								<rect x="4" y="22" width="5" height="5" rx="1"></rect><path d="M14 24.5h14"></path>
+							</svg>
+						</button>
+					</div>
+					<div class="box box-4" id="btnO4" role="button" tabindex="0" aria-label="Phát âm từ hiện tại" onclick="speakWord()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();speakWord();}"></div>
+					<div class="word-actions">
+						<button type="button" class="menu-toggle" id="actionMenuToggle" aria-label="Mở tùy chọn" aria-expanded="false" onclick="toggleActionMenu()">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.8h3.4l.6 2.4c.6.2 1.1.5 1.6.9l2.4-.8 2.2 3.8-1.8 1.8v2l1.8 1.8-2.2 3.8-2.4-.8c-.5.4-1 .7-1.6.9l-.6 2.4h-3.4l-.6-2.4c-.6-.2-1.1-.5-1.6-.9l-2.4.8-2.2-3.8 1.8-1.8v-2L3.5 9.1l2.2-3.8 2.4.8c.5-.4 1-.7 1.6-.9l.6-2.4z"></path><circle cx="12" cy="12" r="3.1" fill="#667e87"></circle></svg>
+						</button>
+						<div class="action-menu" id="actionMenu">
+							<button type="button" onclick="closeActionMenu();openMovePicker('word')">Di chuyển từ</button>
+							<button type="button" onclick="closeActionMenu();openMovePicker('list')">Di chuyển danh sách</button>
+							<button type="button" class="menu-delete-word" onclick="closeActionMenu();deleteCurrentItem()">Xóa từ</button>
+							<button type="button" class="menu-delete" onclick="closeActionMenu();deleteCurrentList()">Xóa danh sách</button>
+						</div>
+					</div>
+				</div>
+				<div class="footer-controls-row">
+					<div class="header-row lower-header-row">
+						<div class="grid-2">
+							<button id="btnAnh" class="button-2 active" onclick="showEnglish()">Anh</button>
+							<button id="btnViet" class="button-2" onclick="showVietnamese()">Việt</button>
+							<button id="wordSearchButton" class="button-2 search-button" type="button" aria-label="Tìm từ" title="Tìm từ" onclick="openWordSearch()">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 5 5"></path></svg>
+							</button>
+						</div>
+					</div>
+					<div class="remaining-row" id="btnO3">Từ còn lại</div>
+				</div>
+			</div>
+			<div class="card-2 grid-1">
+				<button class="button-1" onclick="backWord()">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+					<span>Back</span>
+				</button>
+				<button class="button-1" id="btnNext" onclick="nextWord()">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+					<span id="btnNextLabel">Next</span>
 				</button>
 			</div>
-			<div class="box box-3" id="btnO3">Từ còn lại</div>
-			</div>
-			<div class="box box-1" id="btnO1">Ô 1</div>
-			<div class="box box-2" id="btnO2">Ô 2</div>
-			<div class="box box-4" id="btnO4">Phiên âm</div>
-		<div class="list-picker-action">
-	<button type="button" class="list-picker-toggle" aria-label="Chọn danh sách học" onclick="openStudyListPicker()">
-		<svg viewBox="0 0 32 32" aria-hidden="true">
-			<rect x="4" y="5" width="5" height="5" rx="1"></rect><path d="M14 7.5h14"></path>
-			<rect x="4" y="13.5" width="5" height="5" rx="1"></rect><path d="M14 16h14"></path>
-			<rect x="4" y="22" width="5" height="5" rx="1"></rect><path d="M14 24.5h14"></path>
-		</svg>
-	</button>
-</div>
-		<div class="word-actions">
-			<button
-				type="button"
-				class="menu-toggle"
-				id="actionMenuToggle"
-				aria-label="Mở tùy chọn"
-				aria-expanded="false"
-				onclick="toggleActionMenu()"
-			>
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.8h3.4l.6 2.4c.6.2 1.1.5 1.6.9l2.4-.8 2.2 3.8-1.8 1.8v2l1.8 1.8-2.2 3.8-2.4-.8c-.5.4-1 .7-1.6.9l-.6 2.4h-3.4l-.6-2.4c-.6-.2-1.1-.5-1.6-.9l-2.4.8-2.2-3.8 1.8-1.8v-2L3.5 9.1l2.2-3.8 2.4.8c.5-.4 1-.7 1.6-.9l.6-2.4z"></path><circle cx="12" cy="12" r="3.1" fill="#667e87"></circle></svg>
-			</button>
-			<div class="action-menu" id="actionMenu">
-				<button type="button" onclick="closeActionMenu();openMovePicker('word')">Di chuyển từ</button>
-				<button type="button" onclick="closeActionMenu();openMovePicker('list')">Di chuyển danh sách</button>
-				<button type="button" class="menu-delete-word" onclick="closeActionMenu();deleteCurrentItem()">Xóa từ</button>
-				<button type="button" class="menu-delete" onclick="closeActionMenu();deleteCurrentList()">Xóa danh sách</button>
-			</div>
-		</div>
-		</div>
-
-		<div class="card-2 grid-1">
-    			<button class="button-1" onclick="backWord()">Back</button>
-    			<button class="button-1" onclick="speakWord()">Phát âm</button>
-				<button class="button-1" id="btnNext" onclick="nextWord()">Next</button>
-		</div>
 	</div>
 	<div class="menu-backdrop" id="menuBackdrop" onclick="closeActionMenu()"></div>
 	<div class="confirm-overlay" id="deleteConfirm">
@@ -1141,13 +1337,13 @@ async function renderWord(){
 		document.getElementById('btnO3').innerText = selectedKind==='sentence' ? '0 câu còn lại' : '0 từ còn lại';
 		document.getElementById('btnO4').innerText = '';
 		const nextButton=document.getElementById('btnNext');
-		nextButton.innerText='Học lại';
+		document.getElementById('btnNextLabel').innerText='Học lại';
 		nextButton.onclick=replayLesson;
 	}
 
 	function setNextButtonDefault(){
 		const nextButton=document.getElementById('btnNext');
-		nextButton.innerText='Next';
+		document.getElementById('btnNextLabel').innerText='Next';
 		nextButton.onclick=nextWord;
 	}
 

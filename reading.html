@@ -408,6 +408,14 @@ body {
   font-size: 16px;
 }
 
+.meaning em {
+  display: block;
+  margin-top: 2px;
+  color: #9ed9e2;
+  font-size: 13px;
+  font-style: normal;
+}
+
 .meaning span {
   display: block;
   margin-top: 3px;
@@ -541,6 +549,7 @@ body {
 
   <div class="meaning" id="meaning">
     <strong></strong>
+    <em id="meaningIpa"></em>
     <span></span>
   </div>
 
@@ -552,6 +561,7 @@ let databaseReady;
 let activeArticle = null;
 let fontSize = 18;
 let meaningTimer;
+let ipaLookupId = 0;
 const $ = (id) => document.getElementById(id);
 const listPanel = $("listPanel");
 const readerPanel = $("readerPanel");
@@ -702,24 +712,59 @@ function buildDictionary() {
       const meaning = String(item?.meaning || item?.viMeaning || item?.vi || "").trim();
       if (!english || !meaning) continue;
 
-      const key = english
-        .toLocaleLowerCase("en-US")
-        .replace(/[’]/g, "'")
-        .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, "");
-      if (key && !dictionary.has(key)) dictionary.set(key, { english, meaning });
+      const key = normalizeDictionaryText(english);
+      const ipa = String(item?.ipa || item?.phonetic || "").trim();
+      if (key && !dictionary.has(key)) dictionary.set(key, { english, meaning, ipa });
     }
   }
 
   return dictionary;
 }
 
+function normalizeDictionaryText(text) {
+  return String(text)
+    .toLocaleLowerCase("en-US")
+    .replace(/[’]/g, "'")
+    .replace(/[\s-]+/g, " ")
+    .trim();
+}
+
 function showMeaning(entry) {
   const popup = $("meaning");
   popup.querySelector("strong").textContent = entry.english;
   popup.querySelector("span").textContent = entry.meaning;
+  const ipaElement = $("meaningIpa");
+  const lookupId = ++ipaLookupId;
+  ipaElement.textContent = entry.ipa || "Đang tìm phiên âm…";
   popup.classList.add("show");
   clearTimeout(meaningTimer);
   meaningTimer = setTimeout(() => popup.classList.remove("show"), 4200);
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(entry.english);
+    utterance.lang = "en-US";
+    window.speechSynthesis.speak(utterance);
+  }
+
+  if (!entry.ipa) {
+    lookupIPA(entry.english).then((ipa) => {
+      if (lookupId !== ipaLookupId || !popup.classList.contains("show")) return;
+      ipaElement.textContent = ipa || "";
+    });
+  }
+}
+
+async function lookupIPA(english) {
+  try {
+    const response = await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(english.trim())}&md=r&ipa=1`);
+    if (!response.ok) return "";
+    const results = await response.json();
+    const ipaTag = results[0]?.tags?.find((tag) => tag.startsWith("ipa_pron:"));
+    return ipaTag ? `/${ipaTag.replace("ipa_pron:", "").trim()}/` : "";
+  } catch {
+    return "";
+  }
 }
 
 function showArticle(article) {
@@ -728,36 +773,56 @@ function showArticle(article) {
   $("readerContent").replaceChildren();
 
   const dictionary = buildDictionary();
+  const maxPhraseWords = Math.max(1, ...[...dictionary.keys()].map((key) => key.split(" ").length));
   const paragraphs = article.text.split(/\n\s*\n/);
   for (const paragraphText of paragraphs) {
     if (!paragraphText.trim()) continue;
 
     const paragraph = document.createElement("p");
-    const tokens = paragraphText.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/g);
-    for (const token of tokens) {
-      if (!token) continue;
+    const wordMatches = [...paragraphText.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)];
+    let textCursor = 0;
 
-      const key = token.toLocaleLowerCase("en-US").replace(/[’]/g, "'");
-      const entry = dictionary.get(key);
-      if (!entry) {
-        paragraph.append(document.createTextNode(token));
-        continue;
+    for (let i = 0; i < wordMatches.length; i += 1) {
+      let bestMatch = null;
+      let phrase = wordMatches[i][0];
+
+      const phraseLimit = Math.min(wordMatches.length, i + maxPhraseWords);
+      for (let j = i; j < phraseLimit; j += 1) {
+        if (j > i) {
+          const separator = paragraphText.slice(wordMatches[j - 1].index + wordMatches[j - 1][0].length, wordMatches[j].index);
+          if (!/^[\s-]+$/.test(separator)) break;
+          phrase += `${separator}${wordMatches[j][0]}`;
+        }
+
+        const entry = dictionary.get(normalizeDictionaryText(phrase));
+        if (entry) bestMatch = { entry, end: wordMatches[j].index + wordMatches[j][0].length };
       }
 
+      if (!bestMatch) continue;
+
+      const start = wordMatches[i].index;
+      paragraph.append(document.createTextNode(paragraphText.slice(textCursor, start)));
+
+      const matchedText = paragraphText.slice(start, bestMatch.end);
       const word = document.createElement("span");
       word.className = "vocab-word";
-      word.textContent = token;
+      word.textContent = matchedText;
       word.setAttribute("role", "button");
       word.setAttribute("tabindex", "0");
-      word.setAttribute("aria-label", `${token}: chạm để xem nghĩa`);
-      word.onclick = () => showMeaning(entry);
+      word.setAttribute("aria-label", `${matchedText}: chạm để xem nghĩa`);
+      word.onclick = () => showMeaning(bestMatch.entry);
       word.onkeydown = (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
-        showMeaning(entry);
+        showMeaning(bestMatch.entry);
       };
       paragraph.append(word);
+      textCursor = bestMatch.end;
+
+      while (i + 1 < wordMatches.length && wordMatches[i + 1].index < bestMatch.end) i += 1;
     }
+
+    paragraph.append(document.createTextNode(paragraphText.slice(textCursor)));
 
     $("readerContent").append(paragraph);
   }

@@ -17,14 +17,15 @@ body {
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: -1; }
 .app-container { position: relative; width: min(100%,375px); height: 100vh; height: 100dvh; margin: auto; }
 .hero-card {
-  position: fixed; top: calc(env(safe-area-inset-top) + 3px); left: 50%;
+  position: fixed; top: calc(env(safe-area-inset-top) + 3px); bottom: calc(env(safe-area-inset-bottom) + 3px); left: 50%;
   width: min(calc(100vw - 24px),375px);
-  height: min(320px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 120px));
-  min-height: 260px; padding: 62px 20px 58px; transform: translateX(-50%);
+  height: auto; min-height: 0; padding: 62px 20px 88px; transform: translateX(-50%);
   border: 1px solid rgba(255,255,255,.3); border-radius: 28px;
-  background: #667e87; box-shadow: 0 8px 20px rgba(0,0,0,.2); z-index: 2;
+  background: #667e87; box-shadow: 0 8px 20px rgba(0,0,0,.2); z-index: 2; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px;
 }
+.spell-art { position: absolute; z-index: 0; top: 310px; left: 50%; width: calc(100% + 40px); height: calc(100% - 390px); transform: translateX(-50%); object-fit: cover; object-position: center; pointer-events: none; }
+.header-row,.box-1,.box-2,.ipa-box,.feedback { position: relative; z-index: 1; }
 .header-row { position: absolute; top: 12px; left: 18px; right: 18px; display: flex; justify-content: flex-end; align-items: center; min-height: 35px; }
 .remaining-count { color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .box-1,.box-2 {
@@ -42,11 +43,11 @@ body {
 .card-main-line { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 16px; font-weight: 700; }
 .card-pos { color: #e34b4b; }
 .card-example { width: 100%; margin-top: 3px; color: #666; font-size: 12px; font-weight: 500; line-height: 1.2; }
-.ipa-box { position: absolute; left: 50%; bottom: 8px; width: 190px; height: 38px; transform: translateX(-50%); border-radius: 10px; background: #d9d9d9; color: #bf0200; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 18px; font-weight: 700; white-space: nowrap; }
+.ipa-box { position: absolute; left: 50%; top: 270px; width: 190px; height: 38px; transform: translateX(-50%); border-radius: 10px; background: #d9d9d9; color: #bf0200; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .feedback { height: 18px; min-height: 18px; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
 .feedback.correct { color: #d9ffdc; }
 .feedback.wrong { color: #ffe0df; }
-.list-picker-action,.word-actions { position: absolute; bottom: 8px; z-index: 5; }
+.list-picker-action,.word-actions { position: absolute; top: 267px; bottom: auto; z-index: 5; }
 .list-picker-action { left: 15px; }
 .word-actions { right: 15px; }
 .list-picker-toggle,.menu-toggle { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
@@ -60,7 +61,7 @@ body {
 .action-menu .menu-delete,.action-menu .menu-delete-word { color: #b42323; }
 .menu-backdrop { position: fixed; inset: 0; z-index: 4; display: none; }
 .menu-backdrop.open { display: block; }
-.bottom-actions { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 17px); transform: translateX(-50%); z-index: 3; width: min(calc(100vw - 32px),340px); height: 60px; padding: 8px 10px; border-radius: 20px; display: flex; justify-content: center; gap: 10px; background: rgba(255,255,255,.23); box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.bottom-actions { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; width: min(calc(100vw - 32px),340px); height: 56px; padding: 0; border-radius: 0; display: flex; justify-content: center; gap: 10px; background: transparent; box-shadow: none; }
 .bottom-actions button { flex: 1; min-width: 0; border: 0; border-radius: 14px; background: #fff; color: #555; font: 600 15px sans-serif; box-shadow: 0 5px 12px #0002; }
 .bottom-actions button:active { transform: scale(.97); }
 .confirm-overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 18px; background: #0007; }
@@ -77,10 +78,13 @@ body {
 .confirm-actions .confirm-delete { background: #d84545; color: white; }
 .confirm-message { color: #334c54; font-size: 15px; line-height: 1.4; }
 @media (max-height: 700px) {
-  .hero-card { height: min(300px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 105px)); min-height: 245px; padding: 57px 16px 55px; gap: 9px; }
+  .hero-card { padding: 57px 16px 86px; gap: 9px; }
   .box-1 { height: 70px; flex-basis: 70px; }
   .box-2 { height: 74px; flex-basis: 74px; }
-  .bottom-actions { bottom: calc(env(safe-area-inset-bottom) + 12px); }
+  .bottom-actions { bottom: 10px; }
+  .list-picker-action,.word-actions { top: 242px; bottom: auto; }
+  .ipa-box { top: 245px; }
+  .spell-art { top: 285px; height: calc(100% - 365px); }
 }
 </style>
 </head>
@@ -89,6 +93,7 @@ body {
 <main class="app-container">
   <section class="hero-card" id="heroCard">
     <div class="header-row"><div class="remaining-count" id="remainingCount">Còn 0 từ</div></div>
+    <img class="spell-art" src="nike.jpg" alt="" aria-hidden="true">
     <div class="box-1" id="promptCard">Sẵn sàng</div>
     <div class="box-2" id="answerCard">
       <input id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập từ tiếng Anh" aria-label="Nhập từ tiếng Anh">
@@ -115,12 +120,12 @@ body {
         <button type="button" class="menu-delete" onclick="closeActionMenu();deleteCurrentList()">Xóa danh sách</button>
       </div>
     </div>
+    <nav class="bottom-actions" aria-label="Điều hướng chính tả">
+      <button type="button" onclick="backWord()">Back</button>
+      <button type="button" onclick="speakWord()">Phát âm</button>
+      <button type="button" id="nextButton" onclick="nextWord()">Next</button>
+    </nav>
   </section>
-  <nav class="bottom-actions" aria-label="Điều hướng chính tả">
-    <button type="button" onclick="backWord()">Back</button>
-    <button type="button" onclick="speakWord()">Phát âm</button>
-    <button type="button" id="nextButton" onclick="nextWord()">Next</button>
-  </nav>
 </main>
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeActionMenu()"></div>
 <div class="confirm-overlay" id="studyListOverlay" onclick="if(event.target===this)closeStudyListPicker()">

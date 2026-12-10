@@ -234,7 +234,7 @@
 		})).filter(row=>row.en&&row.viMeaning).map(row=>({...row,vi:row.viMeaning}));
 		if(!entries.length){alert('Không tìm thấy dòng hợp lệ. Cần có ít nhất cột Từ vựng và Nghĩa.');return;}
 		let lists=[];try{lists=JSON.parse(localStorage.getItem('wordLists')||'[]');}catch{}
-		const names=['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa'];
+		const names=['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa', 'Reading'];
 		const fixed=names.map(name=>{const found=lists.find(list=>list.name===name);return {name,words:Array.isArray(found?.words)?found.words:[]};});
 		lists.filter(list=>!names.includes(list.name)).forEach(list=>{if(Array.isArray(list.words))fixed[0].words.push(...list.words);});
 		fixed[0].words.push(...entries);

@@ -220,6 +220,7 @@
 	if(mode==='reading'){window.location.href='reading.html';return;}
 	if(mode==='memorize'){enterMemorize();return;}
 	if(mode==='listen'){localStorage.setItem('selectedMode','listen');window.location.href='giaodienphannghe.html';return;}
+	if(mode==='spell'){enterSpell();return;}
 	selectedMode=mode;renderMemorizeChoices();document.getElementById('popup').style.display='flex';
 }
 function normalizeSentenceLists(){
@@ -242,6 +243,16 @@ function enterMemorize(){
 	localStorage.setItem('selectedList',JSON.stringify(selected));
 	localStorage.setItem('selectedMode','memorize');
 	window.location.href='giaodienphanghinho.html';
+}
+function enterSpell(){
+	selectedKind=localStorage.getItem('selectedKind')==='sentence'?'sentence':'word';
+	const lists=selectedKind==='sentence'?normalizeSentenceLists():normalizeLists();
+	let previous=null;try{previous=JSON.parse(localStorage.getItem('selectedList')||'null');}catch{}
+	const selected=lists.find(list=>list.name===previous?.name)||lists[0];
+	localStorage.setItem('selectedKind',selectedKind);
+	localStorage.setItem('selectedList',JSON.stringify(selected));
+	localStorage.setItem('selectedMode','spell');
+	window.location.href='giaodienphanchinhta.html';
 }
 	function openPopup(){wordLists=normalizeLists();renderLists();document.getElementById('popup').style.display='flex';}
 	function closePopup(){document.getElementById('popup').style.display='none';}

@@ -29,17 +29,18 @@ body {
   background: #667e87; box-shadow: 0 8px 20px rgba(0,0,0,.2); z-index: 2; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
 }
-.spell-art { position:absolute; inset:0 0 auto; width:100%; height:calc(38vh - 12px); object-fit:cover; object-position:center; z-index:0; }
-.spell-controls { position:absolute; top:calc(38vh + 2px); left:20px; right:20px; display:flex; flex-direction:column; align-items:stretch; gap:16px; z-index:1; }
+.spell-art { position:absolute; inset:0 0 auto; width:100%; height:calc(38vh - 122px); object-fit:cover; object-position:center; z-index:0; }
+.spell-controls { position:absolute; top:calc(38vh - 108px); left:20px; right:20px; display:flex; flex-direction:column; align-items:stretch; gap:26px; z-index:1; }
 .header-row { display:flex; justify-content:flex-end; align-items:center; min-height:35px; }
+.header-row { transform:translateY(-10px); }
 .remaining-count { color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .box-1,.box-2 {
-  width: 100%; height: 78px; flex: 0 0 78px; margin: 0; padding: 12px;
+  width: 100%; height: 118px; flex: 0 0 118px; margin: 0; padding: 12px;
   border-radius: 20px; background: #fff; color: #555; box-shadow: 0 8px 20px rgba(0,0,0,.22);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
 }
 .box-1 { font-size: 17px; font-weight: 600; line-height: 1.2; }
-.box-2 { position: relative; height: 82px; flex-basis: 82px; padding: 0; overflow: hidden; }
+.box-2 { position: relative; height: 122px; flex-basis: 122px; padding: 0; overflow: hidden; }
 #answerInput { width: 100%; height: 100%; border: 0; outline: 0; border-radius: 20px; background: transparent; color: #344c53; font: 600 18px sans-serif; text-align: center; padding: 12px; }
 #answerInput::placeholder { color: #9aa8ac; font-size: 15px; font-weight: 500; }
 #answerInput.answered { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; padding: 0; pointer-events: none; }
@@ -66,7 +67,7 @@ body {
 .action-menu .menu-delete,.action-menu .menu-delete-word { color: #b42323; }
 .menu-backdrop { position: fixed; inset: 0; z-index: 4; display: none; }
 .menu-backdrop.open { display: block; }
-.bottom-actions { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; width: min(calc(100vw - 32px),340px); height: 56px; padding: 0; border-radius: 0; display: flex; justify-content: center; gap: 10px; background: transparent; box-shadow: none; }
+.bottom-actions { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); z-index: 3; width: min(calc(100vw - 32px),340px); height: 56px; padding: 0; border-radius: 0; display: flex; justify-content: center; gap: 10px; background: transparent; box-shadow: none; }
 .bottom-actions button { flex: 1; min-width: 0; border: 0; border-radius: 14px; background: #fff; color: #555; font: 600 15px sans-serif; box-shadow: 0 5px 12px #0002; }
 .bottom-actions button:active { transform: scale(.97); }
 .confirm-overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 18px; background: #0007; }
@@ -84,10 +85,10 @@ body {
 .confirm-message { color: #334c54; font-size: 15px; line-height: 1.4; }
 @media (max-height: 700px) {
   .hero-card { padding: 0 16px 86px; }
-  .spell-controls { left:16px; right:16px; gap:14px; }
-  .box-1 { height:70px; flex-basis:70px; }
-  .box-2 { height:74px; flex-basis:74px; }
-  .bottom-actions { bottom: 12px; }
+  .spell-controls { left:16px; right:16px; gap:24px; }
+  .box-1 { height:110px; flex-basis:110px; }
+  .box-2 { height:114px; flex-basis:114px; }
+  .bottom-actions { bottom: 17px; }
 }
 </style>
 </head>
@@ -97,7 +98,6 @@ body {
   <section class="hero-card" id="heroCard">
     <img class="spell-art" src="reading-cover.png" alt="" aria-hidden="true">
     <div class="spell-controls">
-      <div class="header-row"><div class="remaining-count" id="remainingCount">Còn 0 từ</div></div>
       <div class="box-1" id="promptCard">Sẵn sàng</div>
       <div class="box-2" id="answerCard">
         <input id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập từ tiếng Anh" aria-label="Nhập từ tiếng Anh">
@@ -125,6 +125,7 @@ body {
           </div>
         </div>
       </div>
+      <div class="header-row"><div class="remaining-count" id="remainingCount">Còn 0 từ</div></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
     <nav class="bottom-actions" aria-label="Điều hướng chính tả">

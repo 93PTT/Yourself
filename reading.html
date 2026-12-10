@@ -403,9 +403,21 @@ body {
   animation: pop 0.15s ease-out;
 }
 
+.meaning-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .meaning strong {
-  display: block;
   font-size: 16px;
+}
+
+.meaning-heading small {
+  color: #9ed9e2;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .meaning em {
@@ -548,7 +560,10 @@ body {
   </div>
 
   <div class="meaning" id="meaning">
-    <strong></strong>
+    <div class="meaning-heading">
+      <strong></strong>
+      <small id="meaningPartOfSpeech"></small>
+    </div>
     <em id="meaningIpa"></em>
     <span></span>
   </div>
@@ -709,16 +724,45 @@ function buildDictionary() {
     const words = Array.isArray(list?.words) ? list.words : [];
     for (const item of words) {
       const english = String(item?.en || "").trim();
-      const meaning = String(item?.meaning || item?.viMeaning || item?.vi || "").trim();
+      let meaning = String(item?.meaning || item?.viMeaning || item?.vi || "").trim();
       if (!english || !meaning) continue;
+
+      let partOfSpeech = String(item?.partOfSpeech || item?.pos || "").trim();
+      if (!partOfSpeech) {
+        const separator = meaning.lastIndexOf("|");
+        if (separator >= 0) {
+          partOfSpeech = meaning.slice(separator + 1).trim();
+          meaning = meaning.slice(0, separator).trim();
+        }
+      }
+      partOfSpeech = formatPartOfSpeech(partOfSpeech);
 
       const key = normalizeDictionaryText(english);
       const ipa = String(item?.ipa || item?.phonetic || "").trim();
-      if (key && !dictionary.has(key)) dictionary.set(key, { english, meaning, ipa });
+      if (key && !dictionary.has(key)) dictionary.set(key, { english, meaning, ipa, partOfSpeech });
+      else if (key && !dictionary.get(key).partOfSpeech && partOfSpeech) dictionary.get(key).partOfSpeech = partOfSpeech;
     }
   }
 
   return dictionary;
+}
+
+function formatPartOfSpeech(value) {
+  const labels = new Map([
+    ["n", "Danh từ"], ["noun", "Danh từ"], ["danh từ", "Danh từ"], ["danh tu", "Danh từ"],
+    ["adj", "Tính từ"], ["adjective", "Tính từ"], ["tính từ", "Tính từ"], ["tinh tu", "Tính từ"],
+    ["v", "Động từ"], ["verb", "Động từ"], ["động từ", "Động từ"], ["dong tu", "Động từ"],
+    ["adv", "Trạng từ"], ["adverb", "Trạng từ"], ["prep", "Giới từ"], ["preposition", "Giới từ"],
+    ["pron", "Đại từ"], ["pronoun", "Đại từ"], ["conj", "Liên từ"], ["conjunction", "Liên từ"]
+  ]);
+  return String(value || "")
+    .split(/[\/,;|]+/)
+    .map((part) => {
+      const key = part.trim().toLocaleLowerCase("vi").replace(/\.+$/g, "");
+      return labels.get(key) || part.trim();
+    })
+    .filter(Boolean)
+    .join(" / ");
 }
 
 function normalizeDictionaryText(text) {
@@ -729,9 +773,28 @@ function normalizeDictionaryText(text) {
     .trim();
 }
 
-function showMeaning(entry) {
+function findDictionaryEntry(phrase, dictionary) {
+  const key = normalizeDictionaryText(phrase);
+  const exactMatch = dictionary.get(key);
+  if (exactMatch) return exactMatch;
+
+  const words = key.split(" ");
+  for (let i = 0; i < words.length; i += 1) {
+    for (const suffix of ["ing", "ed", "s"]) {
+      if (!words[i].endsWith(suffix) || words[i].length <= suffix.length) continue;
+      const baseWords = [...words];
+      baseWords[i] = words[i].slice(0, -suffix.length);
+      const entry = dictionary.get(baseWords.join(" "));
+      if (entry) return entry;
+    }
+  }
+  return null;
+}
+
+function showMeaning(entry, spokenText = entry.english) {
   const popup = $("meaning");
   popup.querySelector("strong").textContent = entry.english;
+  $("meaningPartOfSpeech").textContent = entry.partOfSpeech ? `· ${entry.partOfSpeech}` : "";
   popup.querySelector("span").textContent = entry.meaning;
   const ipaElement = $("meaningIpa");
   const lookupId = ++ipaLookupId;
@@ -742,7 +805,7 @@ function showMeaning(entry) {
 
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(entry.english);
+    const utterance = new SpeechSynthesisUtterance(spokenText);
     utterance.lang = "en-US";
     window.speechSynthesis.speak(utterance);
   }
@@ -794,7 +857,7 @@ function showArticle(article) {
           phrase += `${separator}${wordMatches[j][0]}`;
         }
 
-        const entry = dictionary.get(normalizeDictionaryText(phrase));
+        const entry = findDictionaryEntry(phrase, dictionary);
         if (entry) bestMatch = { entry, end: wordMatches[j].index + wordMatches[j][0].length };
       }
 
@@ -810,11 +873,11 @@ function showArticle(article) {
       word.setAttribute("role", "button");
       word.setAttribute("tabindex", "0");
       word.setAttribute("aria-label", `${matchedText}: chạm để xem nghĩa`);
-      word.onclick = () => showMeaning(bestMatch.entry);
+      word.onclick = () => showMeaning(bestMatch.entry, matchedText);
       word.onkeydown = (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
-        showMeaning(bestMatch.entry);
+        showMeaning(bestMatch.entry, matchedText);
       };
       paragraph.append(word);
       textCursor = bestMatch.end;

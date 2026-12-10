@@ -10,24 +10,28 @@
 <link rel="apple-touch-icon" href="logo.png">
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { width: 100%; height: 100%; min-height: 100%; background: #d6cec5 url("nen1.png") center / cover fixed no-repeat; }
 body {
-  width: 100%; height: 100%; min-height: 100dvh; margin: 0; overflow: hidden; font-family: sans-serif;
-  background: transparent;
+  margin: 0;
+  overflow: hidden;
+  font-family: sans-serif;
+  background-image: url("nen1.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: -1; }
-.app-container { position: relative; width: min(100%,375px); height: 100vh; height: 100dvh; margin: auto; }
+.app-container { position: relative; width: min(100%,375px); height: 100vh; margin: auto; }
 .hero-card {
   position: fixed; top: calc(env(safe-area-inset-top) + 3px); bottom: 0; left: 50%;
   width: min(calc(100vw - 24px),375px);
-  height: auto; min-height: 0; padding: 62px 20px 88px; transform: translateX(-50%);
+  height: auto; min-height: 0; padding: 0 20px 88px; transform: translateX(-50%);
   border: 1px solid rgba(255,255,255,.3); border-radius: 28px;
   background: #667e87; box-shadow: 0 8px 20px rgba(0,0,0,.2); z-index: 2; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
 }
-.spell-art { position: absolute; z-index: 0; top: 310px; left: 50%; width: calc(100% + 40px); height: calc(100% - 390px); transform: translateX(-50%); object-fit: cover; object-position: center top; pointer-events: none; }
-.header-row,.box-1,.box-2,.ipa-box,.feedback { position: relative; z-index: 1; }
-.header-row { position: absolute; top: 12px; left: 18px; right: 18px; display: flex; justify-content: flex-end; align-items: center; min-height: 35px; }
+.spell-art { position:absolute; inset:0 0 auto; width:100%; height:calc(38vh - 12px); object-fit:cover; object-position:center; z-index:0; }
+.spell-controls { position:absolute; top:calc(38vh + 2px); left:20px; right:20px; display:flex; flex-direction:column; align-items:stretch; gap:16px; z-index:1; }
+.header-row { display:flex; justify-content:flex-end; align-items:center; min-height:35px; }
 .remaining-count { color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .box-1,.box-2 {
   width: 100%; height: 78px; flex: 0 0 78px; margin: 0; padding: 12px;
@@ -44,18 +48,18 @@ body {
 .card-main-line { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 16px; font-weight: 700; }
 .card-pos { color: #e34b4b; }
 .card-example { width: 100%; margin-top: 3px; color: #666; font-size: 12px; font-weight: 500; line-height: 1.2; }
-.ipa-box { position: absolute; left: 50%; top: 270px; width: 190px; height: 38px; transform: translateX(-50%); border-radius: 10px; background: #d9d9d9; color: #bf0200; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 18px; font-weight: 700; white-space: nowrap; }
+.ipa-row { width:100%; height:44px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.ipa-box { position:relative; left:auto; top:auto; transform:none; width:auto; height:38px; flex:1; min-width:0; border-radius:10px; background:#d9d9d9; color:#bf0200; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:18px; font-weight:700; white-space:nowrap; }
 .feedback { height: 18px; min-height: 18px; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
 .feedback.correct { color: #d9ffdc; }
 .feedback.wrong { color: #ffe0df; }
-.list-picker-action,.word-actions { position: absolute; top: 267px; bottom: auto; z-index: 5; }
-.list-picker-action { left: 15px; }
-.word-actions { right: 15px; }
+.list-picker-action,.word-actions { position:relative; inset:auto; z-index:5; flex:0 0 44px; }
+.word-actions { display:flex; align-items:center; justify-content:center; }
 .list-picker-toggle,.menu-toggle { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
 .list-picker-toggle svg { width: 26px; height: 26px; fill: none; stroke: #e4f4f6; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px #0005); }
 .menu-toggle svg { width: 25px; height: 25px; fill: #e4f4f6; filter: drop-shadow(0 1px 3px #0005); transition: transform .25s ease; }
 .menu-toggle[aria-expanded="true"] svg { transform: rotate(35deg); }
-.action-menu { position: absolute; right: 0; bottom: 52px; width: 188px; padding: 7px; border: 1px solid #ffffff80; border-radius: 15px; background: #fff; box-shadow: 0 8px 24px #0003; display: none; flex-direction: column; gap: 4px; }
+.action-menu { position: absolute; right: 0; bottom: 48px; width: 188px; padding: 7px; border: 1px solid #ffffff80; border-radius: 15px; background: #fff; box-shadow: 0 8px 24px #0003; display: none; flex-direction: column; gap: 4px; }
 .action-menu.open { display: flex; }
 .action-menu button { min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: #264650; text-align: left; padding: 8px 10px; font: 600 13px sans-serif; }
 .action-menu button:active,.action-menu button:hover { background: #e8f0f2; }
@@ -79,13 +83,11 @@ body {
 .confirm-actions .confirm-delete { background: #d84545; color: white; }
 .confirm-message { color: #334c54; font-size: 15px; line-height: 1.4; }
 @media (max-height: 700px) {
-  .hero-card { padding: 57px 16px 86px; gap: 9px; }
-  .box-1 { height: 70px; flex-basis: 70px; }
-  .box-2 { height: 74px; flex-basis: 74px; }
+  .hero-card { padding: 0 16px 86px; }
+  .spell-controls { left:16px; right:16px; gap:14px; }
+  .box-1 { height:70px; flex-basis:70px; }
+  .box-2 { height:74px; flex-basis:74px; }
   .bottom-actions { bottom: 12px; }
-  .list-picker-action,.word-actions { top: 242px; bottom: auto; }
-  .ipa-box { top: 245px; }
-  .spell-art { top: 285px; height: calc(100% - 365px); }
 }
 </style>
 </head>
@@ -93,33 +95,37 @@ body {
 <div class="overlay"></div>
 <main class="app-container">
   <section class="hero-card" id="heroCard">
-    <div class="header-row"><div class="remaining-count" id="remainingCount">Còn 0 từ</div></div>
-    <img class="spell-art" src="nike.jpg" alt="" aria-hidden="true">
-    <div class="box-1" id="promptCard">Sẵn sàng</div>
-    <div class="box-2" id="answerCard">
-      <input id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập từ tiếng Anh" aria-label="Nhập từ tiếng Anh">
-      <div class="answer-result" id="answerResult" hidden>
-        <div class="card-main-line" id="resultWord"></div>
-        <div class="card-example" id="resultSentence"></div>
+    <img class="spell-art" src="reading-cover.png" alt="" aria-hidden="true">
+    <div class="spell-controls">
+      <div class="header-row"><div class="remaining-count" id="remainingCount">Còn 0 từ</div></div>
+      <div class="box-1" id="promptCard">Sẵn sàng</div>
+      <div class="box-2" id="answerCard">
+        <input id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập từ tiếng Anh" aria-label="Nhập từ tiếng Anh">
+        <div class="answer-result" id="answerResult" hidden>
+          <div class="card-main-line" id="resultWord"></div>
+          <div class="card-example" id="resultSentence"></div>
+        </div>
       </div>
-    </div>
-    <div class="ipa-box" id="ipaBox"></div>
-    <div class="feedback" id="feedback" aria-live="polite"></div>
-    <div class="list-picker-action">
-      <button type="button" class="list-picker-toggle" aria-label="Chọn danh sách học" onclick="openStudyListPicker()">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="5" width="5" height="5" rx="1"></rect><path d="M14 7.5h14"></path><rect x="4" y="13.5" width="5" height="5" rx="1"></rect><path d="M14 16h14"></path><rect x="4" y="22" width="5" height="5" rx="1"></rect><path d="M14 24.5h14"></path></svg>
-      </button>
-    </div>
-    <div class="word-actions">
-      <button type="button" class="menu-toggle" id="actionMenuToggle" aria-label="Mở tùy chọn" aria-expanded="false" onclick="toggleActionMenu()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.8h3.4l.6 2.4c.6.2 1.1.5 1.6.9l2.4-.8 2.2 3.8-1.8 1.8v2l1.8 1.8-2.2 3.8-2.4-.8c-.5.4-1 .7-1.6.9l-.6 2.4h-3.4l-.6-2.4c-.6-.2-1.1-.5-1.6-.9l-2.4.8-2.2-3.8 1.8-1.8v-2L3.5 9.1l2.2-3.8 2.4.8c.5-.4 1-.7 1.6-.9l.6-2.4z"></path><circle cx="12" cy="12" r="3.1" fill="#667e87"></circle></svg>
-      </button>
-      <div class="action-menu" id="actionMenu">
-        <button type="button" onclick="closeActionMenu();openMovePicker('word')">Di chuyển từ</button>
-        <button type="button" onclick="closeActionMenu();openMovePicker('list')">Di chuyển danh sách</button>
-        <button type="button" class="menu-delete-word" onclick="closeActionMenu();deleteCurrentItem()">Xóa từ</button>
-        <button type="button" class="menu-delete" onclick="closeActionMenu();deleteCurrentList()">Xóa danh sách</button>
+      <div class="ipa-row">
+        <div class="list-picker-action">
+          <button type="button" class="list-picker-toggle" aria-label="Chọn danh sách học" onclick="openStudyListPicker()">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="5" width="5" height="5" rx="1"></rect><path d="M14 7.5h14"></path><rect x="4" y="13.5" width="5" height="5" rx="1"></rect><path d="M14 16h14"></path><rect x="4" y="22" width="5" height="5" rx="1"></rect><path d="M14 24.5h14"></path></svg>
+          </button>
+        </div>
+        <div class="ipa-box" id="ipaBox"></div>
+        <div class="word-actions">
+          <button type="button" class="menu-toggle" id="actionMenuToggle" aria-label="Mở tùy chọn" aria-expanded="false" onclick="toggleActionMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.8h3.4l.6 2.4c.6.2 1.1.5 1.6.9l2.4-.8 2.2 3.8-1.8 1.8v2l1.8 1.8-2.2 3.8-2.4-.8c-.5.4-1 .7-1.6.9l-.6 2.4h-3.4l-.6-2.4c-.6-.2-1.1-.5-1.6-.9l-2.4.8-2.2-3.8 1.8-1.8v-2L3.5 9.1l2.2-3.8 2.4.8c.5-.4 1-.7 1.6-.9l.6-2.4z"></path><circle cx="12" cy="12" r="3.1" fill="#667e87"></circle></svg>
+          </button>
+          <div class="action-menu" id="actionMenu">
+            <button type="button" onclick="closeActionMenu();openMovePicker('word')">Di chuyển từ</button>
+            <button type="button" onclick="closeActionMenu();openMovePicker('list')">Di chuyển danh sách</button>
+            <button type="button" class="menu-delete-word" onclick="closeActionMenu();deleteCurrentItem()">Xóa từ</button>
+            <button type="button" class="menu-delete" onclick="closeActionMenu();deleteCurrentList()">Xóa danh sách</button>
+          </div>
+        </div>
       </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
     <nav class="bottom-actions" aria-label="Điều hướng chính tả">
       <button type="button" onclick="backWord()">Back</button>

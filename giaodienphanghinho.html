@@ -950,17 +950,16 @@ body {
 
 	<script src="study-random.js"></script>
 <script>
+	const READING_LIST_NAMES=Array.from({length:10},(_,index)=>`Reading ${index+1}`);
 		let selectedKind = localStorage.getItem('selectedKind') === 'sentence' ? 'sentence' : 'word';
 	let storageKey = selectedKind === 'sentence' ? 'sentenceLists' : 'wordLists';
 	let selectedList=null;
 	try{selectedList=JSON.parse(localStorage.getItem('selectedList')||'null');}catch{}
-	if(!selectedList){
-		let savedLists=[];try{savedLists=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
-		const defaultName=selectedKind==='sentence'?'Câu mới':'Từ mới';
-		selectedList=Array.isArray(savedLists)?savedLists.find(list=>list.name===defaultName):null;
-		if(!selectedList)selectedList={name:defaultName,words:[]};
-		localStorage.setItem('selectedList',JSON.stringify(selectedList));
-	}
+	const normalizedStartupLists=getNormalizedLists(selectedKind);
+	const startupListName=selectedList?.name==='Reading'?'Reading 1':selectedList?.name;
+	selectedList=normalizedStartupLists.find(list=>list.name===startupListName)||selectedList;
+	if(!selectedList){const defaultName=selectedKind==='sentence'?'Câu mới':'Từ mới';selectedList=normalizedStartupLists.find(list=>list.name===defaultName)||{name:defaultName,words:[]};}
+	localStorage.setItem('selectedList',JSON.stringify(selectedList));
 	let currentList = shuffleStudyItems(selectedList?.words || []);
 
 let currentIndex = 0;
@@ -1024,14 +1023,18 @@ function getNormalizedLists(kind=selectedKind){
 	try{lists=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
 	if(!Array.isArray(lists))lists=[];
 	const names=kind==='sentence'
-		?['Câu mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa','Reading']
-		:['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa','Reading'];
+		?['Câu mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa',...READING_LIST_NAMES]
+		:['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa',...READING_LIST_NAMES];
+	const oldReading=lists.find(list=>list.name==='Reading'&&Array.isArray(list.words));
 	const fixed=names.map(name=>{
 		const found=lists.find(list=>list.name===name);
-		return {name,words:Array.isArray(found?.words)?found.words:[]};
+		let words=Array.isArray(found?.words)?found.words:[];
+		if(name==='Reading 1'&&oldReading)words=found?[...oldReading.words,...words]:oldReading.words;
+		return {name,words};
 	});
-	lists.filter(list=>!names.includes(list.name)&&!(kind==='sentence'&&list.name==='Từ mới'))
+	lists.filter(list=>!names.includes(list.name)&&list.name!=='Reading'&&!(kind==='sentence'&&list.name==='Từ mới'))
 		.forEach(list=>{if(Array.isArray(list.words))fixed[0].words.push(...list.words);});
+	localStorage.setItem(key,JSON.stringify(fixed));
 	return fixed;
 }
 

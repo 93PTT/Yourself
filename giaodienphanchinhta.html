@@ -167,17 +167,21 @@ body {
 </div>
 <script src="study-random.js"></script>
 <script>
-const WORD_LIST_NAMES = ['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa','Reading'];
-const SENTENCE_LIST_NAMES = ['Câu mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa','Reading'];
+const READING_LIST_NAMES = Array.from({length:10}, (_, index) => `Reading ${index + 1}`);
+const WORD_LIST_NAMES = ['Từ mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa',...READING_LIST_NAMES];
+const SENTENCE_LIST_NAMES = ['Câu mới','Chưa thuộc','Đã thuộc','Không học','Học sau','Yêu thích','Cần sửa',...READING_LIST_NAMES];
 let selectedKind = localStorage.getItem('selectedKind') === 'sentence' ? 'sentence' : 'word';
 let storageKey = selectedKind === 'sentence' ? 'sentenceLists' : 'wordLists';
 let selectedList = null;
 try { selectedList = JSON.parse(localStorage.getItem('selectedList') || 'null'); } catch {}
+const startupLists = getStudyLists(selectedKind);
+if (selectedList?.name === 'Reading') selectedList = {...selectedList, name:'Reading 1'};
+if (selectedList) selectedList = startupLists.find(list => list.name === selectedList.name) || selectedList;
 if (!selectedList || (selectedKind === 'sentence' && selectedList.name === 'Từ mới')) {
   const defaultName = selectedKind === 'sentence' ? 'Câu mới' : 'Từ mới';
   selectedList = getStudyLists(selectedKind).find(list => list.name === defaultName) || {name: defaultName, words: []};
-  localStorage.setItem('selectedList', JSON.stringify(selectedList));
 }
+localStorage.setItem('selectedList', JSON.stringify(selectedList));
 let currentList = shuffleStudyItems(selectedList.words || []);
 let currentIndex = 0;
 let answered = false;
@@ -199,16 +203,20 @@ function getStudyLists(kind = selectedKind) {
   try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
   if (!Array.isArray(saved)) saved = [];
   const names = kind === 'sentence' ? SENTENCE_LIST_NAMES : WORD_LIST_NAMES;
+  const oldReading = saved.find(list => list.name === 'Reading' && Array.isArray(list.words));
   const lists = names.map(name => {
     const found = saved.find(list => list.name === name);
-    return {name, words: Array.isArray(found?.words) ? found.words : []};
+    let words = Array.isArray(found?.words) ? found.words : [];
+    if (name === 'Reading 1' && oldReading) words = found ? [...oldReading.words, ...words] : oldReading.words;
+    return {name, words};
   });
-  saved.filter(list => !names.includes(list.name) && !(kind === 'sentence' && list.name === 'Từ mới'))
+  saved.filter(list => !names.includes(list.name) && list.name !== 'Reading' && !(kind === 'sentence' && list.name === 'Từ mới'))
     .forEach(list => { if (Array.isArray(list.words)) lists[0].words.push(...list.words); });
   if (kind === 'sentence' && !saved.some(list => list.name === 'Câu mới')) {
     const oldWords = saved.find(list => list.name === 'Từ mới');
     if (Array.isArray(oldWords?.words)) lists[0].words = oldWords.words;
   }
+  localStorage.setItem(key, JSON.stringify(lists));
   return lists;
 }
 

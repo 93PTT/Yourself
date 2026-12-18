@@ -639,6 +639,7 @@ let playOrder = [];
 let index = 0;
 
 let selectedKind = localStorage.getItem("selectedKind") === "sentence" ? "sentence" : "word";
+const READING_LIST_NAMES = Array.from({length:10}, (_, index) => `Reading ${index + 1}`);
 let storageKey = selectedKind === "sentence" ? "sentenceLists" : "wordLists";
 let savedListenSettings = {};
 try {
@@ -852,18 +853,22 @@ function getStudyLists(kind=selectedKind){
   try{saved=JSON.parse(localStorage.getItem(key)||"[]");}catch{}
   if(!Array.isArray(saved))saved=[];
   const names=kind==="sentence"
-    ?["Câu mới","Chưa thuộc","Đã thuộc","Không học","Học sau","Yêu thích","Cần sửa","Reading"]
-    :["Từ mới","Chưa thuộc","Đã thuộc","Không học","Học sau","Yêu thích","Cần sửa","Reading"];
+    ?["Câu mới","Chưa thuộc","Đã thuộc","Không học","Học sau","Yêu thích","Cần sửa",...READING_LIST_NAMES]
+    :["Từ mới","Chưa thuộc","Đã thuộc","Không học","Học sau","Yêu thích","Cần sửa",...READING_LIST_NAMES];
+  const oldReading=saved.find(item=>item.name==="Reading"&&Array.isArray(item.words));
   const lists=names.map(name=>{
     const found=saved.find(item=>item.name===name);
-    return {name,words:Array.isArray(found?.words)?found.words:[]};
+    let words=Array.isArray(found?.words)?found.words:[];
+    if(name==="Reading 1"&&oldReading)words=found?[...oldReading.words,...words]:oldReading.words;
+    return {name,words};
   });
-  saved.filter(item=>!names.includes(item.name)&&!(kind==="sentence"&&item.name==="Từ mới"))
+  saved.filter(item=>!names.includes(item.name)&&item.name!=="Reading"&&!(kind==="sentence"&&item.name==="Từ mới"))
     .forEach(item=>{if(Array.isArray(item.words))lists[0].words.push(...item.words);});
   if(kind==="sentence"&&!saved.some(item=>item.name==="Câu mới")){
     const oldWords=saved.find(item=>item.name==="Từ mới");
     if(Array.isArray(oldWords?.words))lists[0].words=oldWords.words;
   }
+  localStorage.setItem(key,JSON.stringify(lists));
   return lists;
 }
 
@@ -918,7 +923,9 @@ function selectStudyList(kind,selected){
 }
 function loadData() {
   try {
-    const selected = JSON.parse(localStorage.getItem("selectedList"));
+    const savedSelection = JSON.parse(localStorage.getItem("selectedList"));
+    const selectedName = savedSelection?.name === "Reading" ? "Reading 1" : savedSelection?.name;
+    const selected = getStudyLists(selectedKind).find(item => item.name === selectedName) || savedSelection;
 
     if (!selected || !Array.isArray(selected.words)) {
       box2.textContent = "NO LIST SELECTED";
@@ -926,6 +933,7 @@ function loadData() {
     }
 
     list = selected.words;
+    localStorage.setItem("selectedList", JSON.stringify(selected));
     preparePlayOrder();
     box2.textContent = playOrder.length
       ? listenMode === "en"

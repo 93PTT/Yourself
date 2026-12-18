@@ -204,15 +204,17 @@
 
 
 <script>
-	const LIST_NAMES = ['Từ mới', 'Chưa thuộc', 'Đã thuộc', 'Không học', 'Học sau', 'Yêu thích', 'Cần sửa', 'Reading'];
-	const SENTENCE_LIST_NAMES = ['Câu mới', 'Chưa thuộc', 'Đã thuộc', 'Không học', 'Học sau', 'Yêu thích', 'Cần sửa', 'Reading'];
+	const READING_LIST_NAMES = Array.from({length:10}, (_, index) => `Reading ${index + 1}`);
+	const LIST_NAMES = ['Từ mới', 'Chưa thuộc', 'Đã thuộc', 'Không học', 'Học sau', 'Yêu thích', 'Cần sửa', ...READING_LIST_NAMES];
+	const SENTENCE_LIST_NAMES = ['Câu mới', 'Chưa thuộc', 'Đã thuộc', 'Không học', 'Học sau', 'Yêu thích', 'Cần sửa', ...READING_LIST_NAMES];
 	let selectedMode = null;
 	let selectedKind = localStorage.getItem('selectedKind') || 'word';
 	function readWordLists(){try{const lists=JSON.parse(localStorage.getItem('wordLists')||'[]');return Array.isArray(lists)?lists:[];}catch{return [];}}
 	function normalizeLists(){
 		const old=readWordLists();
-		const fixed=LIST_NAMES.map(name=>{const found=old.find(list=>list.name===name&&Array.isArray(list.words));return {name,words:found?found.words:[]};});
-		old.filter(list=>!LIST_NAMES.includes(list.name)).forEach(list=>{if(Array.isArray(list.words))fixed[0].words.push(...list.words);});
+		const oldReading=old.find(list=>list.name==='Reading'&&Array.isArray(list.words));
+		const fixed=LIST_NAMES.map(name=>{const found=old.find(list=>list.name===name&&Array.isArray(list.words));let words=found?found.words:[];if(name==='Reading 1'&&oldReading)words=found&&found!==oldReading?[...oldReading.words,...found.words]:oldReading.words;return {name,words};});
+		old.filter(list=>!LIST_NAMES.includes(list.name)&&list.name!=='Reading').forEach(list=>{if(Array.isArray(list.words))fixed[0].words.push(...list.words);});
 		localStorage.setItem('wordLists',JSON.stringify(fixed));return fixed;
 	}
 	let wordLists=normalizeLists();
@@ -226,10 +228,14 @@
 function normalizeSentenceLists(){
 	let saved=[];try{saved=JSON.parse(localStorage.getItem('sentenceLists')||'[]');}catch{}
 	if(!Array.isArray(saved))saved=[];
+	const oldReading=saved.find(list=>list.name==='Reading'&&Array.isArray(list.words));
 	const lists=SENTENCE_LIST_NAMES.map((name,i)=>{
 		const found=saved.find(list=>list.name===name)||(i===0?saved.find(list=>list.name==='Từ mới'):null);
-		return {name,words:Array.isArray(found?.words)?found.words:[]};
+		let words=Array.isArray(found?.words)?found.words:[];
+		if(name==='Reading 1'&&oldReading)words=found&&found!==oldReading?[...oldReading.words,...words]:oldReading.words;
+		return {name,words};
 	});
+	saved.filter(list=>!SENTENCE_LIST_NAMES.includes(list.name)&&list.name!=='Reading'&&list.name!=='Từ mới').forEach(list=>{if(Array.isArray(list.words))lists[0].words.push(...list.words);});
 	localStorage.setItem('sentenceLists',JSON.stringify(lists));
 	return lists;
 }
@@ -238,7 +244,8 @@ function enterMemorize(){
 	selectedKind=localStorage.getItem('selectedKind')==='sentence'?'sentence':'word';
 	const lists=selectedKind==='sentence'?normalizeSentenceLists():normalizeLists();
 	let previous=null;try{previous=JSON.parse(localStorage.getItem('selectedList')||'null');}catch{}
-	const selected=lists.find(list=>list.name===previous?.name)||lists[0];
+	const previousName=previous?.name==='Reading'?'Reading 1':previous?.name;
+	const selected=lists.find(list=>list.name===previousName)||lists[0];
 	localStorage.setItem('selectedKind',selectedKind);
 	localStorage.setItem('selectedList',JSON.stringify(selected));
 	localStorage.setItem('selectedMode','memorize');
@@ -248,7 +255,8 @@ function enterSpell(){
 	selectedKind=localStorage.getItem('selectedKind')==='sentence'?'sentence':'word';
 	const lists=selectedKind==='sentence'?normalizeSentenceLists():normalizeLists();
 	let previous=null;try{previous=JSON.parse(localStorage.getItem('selectedList')||'null');}catch{}
-	const selected=lists.find(list=>list.name===previous?.name)||lists[0];
+	const previousName=previous?.name==='Reading'?'Reading 1':previous?.name;
+	const selected=lists.find(list=>list.name===previousName)||lists[0];
 	localStorage.setItem('selectedKind',selectedKind);
 	localStorage.setItem('selectedList',JSON.stringify(selected));
 	localStorage.setItem('selectedMode','spell');
@@ -265,11 +273,7 @@ function enterSpell(){
 		if(selectedKind==='sentence'){
 			try{
 				const saved=JSON.parse(localStorage.getItem('sentenceLists')||'[]');
-				lists=SENTENCE_LIST_NAMES.map((name,i)=>{
-					const found=saved.find(list=>list.name===name) || (i===0?saved.find(list=>list.name==='Từ mới'):null);
-					return {name,words:Array.isArray(found?.words)?found.words:[]};
-				});
-				localStorage.setItem('sentenceLists',JSON.stringify(lists));
+				lists=normalizeSentenceLists();
 			}catch{lists=SENTENCE_LIST_NAMES.map(name=>({name,words:[]}));}
 		}
 		const add=document.createElement('div');add.className='item';add.innerText=selectedKind==='sentence'?'➕ Thêm câu mới':'➕ Thêm từ mới';add.style.fontWeight='600';add.onclick=()=>window.location.href=selectedKind==='sentence'?'taocau.html':'taodanhsachtu.html';container.appendChild(add);

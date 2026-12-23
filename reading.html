@@ -863,6 +863,12 @@ function possibleBaseForms(word) {
     }
   };
 
+  // Match possessives and common contractions such as “family's” or “it's”
+  // against the base word saved in the vocabulary list.
+  if (word.endsWith("'s") && word.length > 2) {
+    forms.add(word.slice(0, -2));
+  }
+
   if (word.endsWith("ies") && word.length > 3) {
     forms.add(`${word.slice(0, -3)}y`);
   }

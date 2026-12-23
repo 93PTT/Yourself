@@ -987,6 +987,7 @@ document.addEventListener('click',event=>{
 });
 
 function setCardContent(box,mainText,partOfSpeech='',example=''){
+	box.style.overflowY='';
 	box.replaceChildren();
 	const line=document.createElement('div');line.className='word-main-line';
 	const main=document.createElement('span');
@@ -1006,6 +1007,21 @@ function setCardContent(box,mainText,partOfSpeech='',example=''){
 		exampleLine.textContent=example;
 		box.appendChild(exampleLine);
 	}
+	fitCardText(box,line);
+}
+function fitCardText(box,line){
+	// Keep the original 17px/14px styles unless the content actually overflows.
+	if(box.scrollHeight<=box.clientHeight+1)return;
+	const pos=line.querySelector('.word-pos');
+	const example=box.querySelector('.word-example');
+	for(let size=16;size>=10;size-=1){
+		line.style.fontSize=`${size}px`;
+		if(pos)pos.style.fontSize=`${size}px`;
+		if(example)example.style.fontSize=`${Math.max(10,14*size/17)}px`;
+		if(box.scrollHeight<=box.clientHeight+1)return;
+	}
+	// Extremely long entries stay inside the card if shrinking alone is not enough.
+	box.style.overflowY='auto';
 }
 function setPrompt(mainText,partOfSpeech='',example=''){
 	setCardContent(document.getElementById('btnO1'),mainText,partOfSpeech,example);

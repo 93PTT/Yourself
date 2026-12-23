@@ -959,7 +959,7 @@ body {
 	const startupListName=selectedList?.name==='Reading'?'Reading 1':selectedList?.name;
 	selectedList=normalizedStartupLists.find(list=>list.name===startupListName)||selectedList;
 	if(!selectedList){const defaultName=selectedKind==='sentence'?'Câu mới':'Từ mới';selectedList=normalizedStartupLists.find(list=>list.name===defaultName)||{name:defaultName,words:[]};}
-	localStorage.setItem('selectedList',JSON.stringify(selectedList));
+	localStorage.setItem('selectedList',JSON.stringify({name:selectedList.name}));
 	let currentList = shuffleStudyItems(selectedList?.words || []);
 
 let currentIndex = 0;
@@ -1073,7 +1073,7 @@ function selectStudyList(kind,list){
 	selectedList={name:list.name,words:Array.isArray(list.words)?list.words:[]};
 	localStorage.setItem('selectedKind',selectedKind);
 	localStorage.setItem('selectedMode','memorize');
-	localStorage.setItem('selectedList',JSON.stringify(selectedList));
+	localStorage.setItem('selectedList',JSON.stringify({name:selectedList.name}));
 	currentList=shuffleStudyItems(selectedList.words);currentIndex=0;showAnswer=false;
 	closeStudyListPicker();renderWord();
 }
@@ -1134,7 +1134,7 @@ function jumpToSearchResult(match){
 	selectedList={name:match.list.name,words:Array.isArray(match.list.words)?match.list.words:[]};
 	localStorage.setItem('selectedKind',selectedKind);
 	localStorage.setItem('selectedMode','memorize');
-	localStorage.setItem('selectedList',JSON.stringify(selectedList));
+	localStorage.setItem('selectedList',JSON.stringify({name:selectedList.name}));
 	currentList=shuffleStudyItems(selectedList.words);
 	currentIndex=currentList.findIndex(item=>item.en===match.item.en&&(item.vi||item.viMeaning)===(match.item.vi||match.item.viMeaning));
 	if(currentIndex<0)currentIndex=0;
@@ -1185,13 +1185,13 @@ function moveToList(targetName){
 		target.words.push(item);
 		currentList.splice(currentIndex,1);
 		if(currentIndex>=currentList.length)currentIndex=Math.max(0,currentList.length-1);
-		if(selectedList){selectedList.words=source.words;localStorage.setItem('selectedList',JSON.stringify(selectedList));}
+		if(selectedList){selectedList.words=source.words;localStorage.setItem('selectedList',JSON.stringify({name:selectedList.name}));}
 	}else{
 		target.words.push(...source.words);
 		source.words=[];
 		currentList.splice(0,currentList.length);
 		if(selectedList)selectedList.words=currentList;
-		localStorage.setItem('selectedList',JSON.stringify(selectedList));
+	localStorage.setItem('selectedList',JSON.stringify({name:selectedList.name}));
 		currentIndex=0;
 	}
 	localStorage.setItem(storageKey,JSON.stringify(lists));

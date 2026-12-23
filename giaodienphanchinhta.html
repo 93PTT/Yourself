@@ -181,7 +181,7 @@ if (!selectedList || (selectedKind === 'sentence' && selectedList.name === 'Từ
   const defaultName = selectedKind === 'sentence' ? 'Câu mới' : 'Từ mới';
   selectedList = getStudyLists(selectedKind).find(list => list.name === defaultName) || {name: defaultName, words: []};
 }
-localStorage.setItem('selectedList', JSON.stringify(selectedList));
+localStorage.setItem('selectedList', JSON.stringify({name:selectedList.name}));
 let currentList = shuffleStudyItems(selectedList.words || []);
 let currentIndex = 0;
 let answered = false;
@@ -223,7 +223,7 @@ function getStudyLists(kind = selectedKind) {
 function saveSelectedList() {
   localStorage.setItem('selectedKind', selectedKind);
   localStorage.setItem('selectedMode', 'spell');
-  localStorage.setItem('selectedList', JSON.stringify(selectedList));
+  localStorage.setItem('selectedList', JSON.stringify({name:selectedList.name}));
 }
 
 function renderWord() {

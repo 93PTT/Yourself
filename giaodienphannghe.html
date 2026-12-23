@@ -915,7 +915,7 @@ function selectStudyList(kind,selected){
   list=Array.isArray(selected.words)?selected.words:[];index=0;
   localStorage.setItem("selectedKind",selectedKind);
   localStorage.setItem("selectedMode","listen");
-  localStorage.setItem("selectedList",JSON.stringify({name:selected.name,words:list}));
+  localStorage.setItem("selectedList",JSON.stringify({name:selected.name}));
   preparePlayOrder();
   box2.textContent=playOrder.length?(listenMode==="en"?playOrder[0].en:playOrder[0].vi):"Danh sách chưa có dữ liệu hợp lệ";
   button.textContent="▶ Start";
@@ -933,7 +933,7 @@ function loadData() {
     }
 
     list = selected.words;
-    localStorage.setItem("selectedList", JSON.stringify(selected));
+    localStorage.setItem("selectedList", JSON.stringify({name:selected.name}));
     preparePlayOrder();
     box2.textContent = playOrder.length
       ? listenMode === "en"

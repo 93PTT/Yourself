@@ -115,6 +115,20 @@
 		font-weight:600;
 		text-shadow:0 2px 6px rgba(0,0,0,0.6);}
 
+	.reload-hotspot{
+		position:fixed;
+		right:8vw;
+		bottom:7.5vh;
+		width:42px;
+		height:52px;
+		padding:0;
+		border:0;
+		background:transparent;
+		opacity:0;
+		z-index:5;
+		cursor:pointer;
+		touch-action:manipulation;}
+
 
 
 
@@ -190,6 +204,7 @@
 		</div>
 	</div>
 	</div>
+	<button class="reload-hotspot" type="button" aria-label="Tải lại trang" onclick="window.location.reload()"></button>
 
 
 
@@ -247,7 +262,7 @@ function enterMemorize(){
 	const previousName=previous?.name==='Reading'?'Reading 1':previous?.name;
 	const selected=lists.find(list=>list.name===previousName)||lists[0];
 	localStorage.setItem('selectedKind',selectedKind);
-	localStorage.setItem('selectedList',JSON.stringify(selected));
+	localStorage.setItem('selectedList',JSON.stringify({name:selected.name}));
 	localStorage.setItem('selectedMode','memorize');
 	window.location.href='giaodienphanghinho.html';
 }
@@ -258,7 +273,7 @@ function enterSpell(){
 	const previousName=previous?.name==='Reading'?'Reading 1':previous?.name;
 	const selected=lists.find(list=>list.name===previousName)||lists[0];
 	localStorage.setItem('selectedKind',selectedKind);
-	localStorage.setItem('selectedList',JSON.stringify(selected));
+	localStorage.setItem('selectedList',JSON.stringify({name:selected.name}));
 	localStorage.setItem('selectedMode','spell');
 	window.location.href='giaodienphanchinhta.html';
 }
@@ -279,7 +294,7 @@ function enterSpell(){
 		const add=document.createElement('div');add.className='item';add.innerText=selectedKind==='sentence'?'➕ Thêm câu mới':'➕ Thêm từ mới';add.style.fontWeight='600';add.onclick=()=>window.location.href=selectedKind==='sentence'?'taocau.html':'taodanhsachtu.html';container.appendChild(add);
 		lists.forEach(list=>{const row=document.createElement('div');row.className='item';row.innerText=`${list.name} (${countStudyItems(list.words)})`;row.onclick=()=>selectList(list);container.appendChild(row);});
 	}
-	function selectList(list){localStorage.setItem('selectedList',JSON.stringify(list));localStorage.setItem('selectedMode',selectedMode);localStorage.setItem('selectedKind',selectedKind);closePopup();goToLesson();}
+	function selectList(list){localStorage.setItem('selectedList',JSON.stringify({name:list.name}));localStorage.setItem('selectedMode',selectedMode);localStorage.setItem('selectedKind',selectedKind);closePopup();goToLesson();}
 	function goToLesson(){if(selectedMode==='spell')location.href='giaodienphanchinhta.html';else if(selectedMode==='memorize')location.href='giaodienphanghinho.html';else if(selectedMode==='listen')location.href='giaodienphannghe.html';else if(selectedMode==='pronounce')location.href='giaodienphanphatam.html';}
 	document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup();});
 </script>

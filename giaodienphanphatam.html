@@ -60,6 +60,8 @@ body {
   padding-right: 6px;
   text-shadow: 0 1px 4px rgba(0,0,0,0.3);
 }
+.counter-host { position:relative; width:100%; }
+.counter-reload { position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:transparent; opacity:0; z-index:5; touch-action:manipulation; }
 
 .box-vi {
   width: 100%;
@@ -200,7 +202,7 @@ body {
 
 	<!-- CARD -->
 	<div class="card-main">
-		<div class="counter" id="counter">0 từ còn lại</div>
+		<div class="counter-host"><div class="counter" id="counter">0 từ còn lại</div><button class="counter-reload" type="button" aria-label="Tải lại trang" onclick="window.location.reload()"></button></div>
 		<div class="box-vi" id="boxVi">Đang tải...</div>
 		<div class="box-result" id="boxResult" onclick="speakCurrentWord()">🔊 Chạm để nghe</div>
 	</div>

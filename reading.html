@@ -288,6 +288,84 @@ body {
   background: #ccebf0;
 }
 
+.article-speak {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #174858;
+  background: #e5f1f3;
+  box-shadow: 0 2px 7px #173b4822;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.article-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.article-speak svg,
+.article-missing-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.article-missing-toggle {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #526a70;
+  background: #e8edef;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.article-missing-toggle.is-active {
+  color: #754500;
+  background: #ffd58a;
+}
+
+.article-speak.is-speaking {
+  color: #fff;
+  background: #3f899a;
+}
+
+.article-word.missing-vocab {
+  background: #ffe1a8;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #ffe1a8;
+}
+
+.reader-opening-word {
+	margin-left: 2em;
+}
+
+.article-word.karaoke-active {
+  color: #173b48;
+  background: #ffe08a;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #ffe08a;
+}
+
 .hint {
   padding: 10px 18px 14px;
   color: #6b7e83;
@@ -578,6 +656,9 @@ let activeArticle = null;
 let fontSize = 18;
 let meaningTimer;
 let ipaLookupId = 0;
+let articleSpeechRun = 0;
+let articleSpeechActive = false;
+let activeKaraokeWord = null;
 const $ = (id) => document.getElementById(id);
 const listPanel = $("listPanel");
 const readerPanel = $("readerPanel");
@@ -833,6 +914,7 @@ function findDictionaryEntry(phrase, dictionary) {
 }
 
 function showMeaning(entry, spokenText = entry.english) {
+  if (articleSpeechActive) stopArticleReading();
   const popup = $("meaning");
   popup.querySelector("strong").textContent = entry.english;
   $("meaningPartOfSpeech").textContent = entry.partOfSpeech ? `· ${entry.partOfSpeech}` : "";
@@ -871,7 +953,140 @@ async function lookupIPA(english) {
   }
 }
 
+function appendKaraokeText(parent, text, startOffset) {
+  const matches = [...text.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)];
+  let cursor = 0;
+  for (const match of matches) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start > cursor) parent.append(document.createTextNode(text.slice(cursor, start)));
+    const word = document.createElement("span");
+    word.className = "article-word";
+    word.textContent = match[0];
+    word.dataset.start = String(startOffset + start);
+    word.dataset.end = String(startOffset + end);
+    parent.append(word);
+    cursor = end;
+  }
+  if (cursor < text.length) parent.append(document.createTextNode(text.slice(cursor)));
+}
+
+function setArticleSpeechButton(speaking) {
+  const button = $("articleSpeakButton");
+  if (!button) return;
+  button.classList.toggle("is-speaking", speaking);
+  button.setAttribute("aria-label", speaking ? "Dừng đọc bài" : "Đọc bài bằng giọng nói");
+  button.setAttribute("aria-pressed", String(speaking));
+}
+
+function toggleMissingWordHighlights() {
+  const button = $("articleMissingButton");
+  if (!button) return;
+  const active = !button.classList.contains("is-active");
+  button.classList.toggle("is-active", active);
+  button.setAttribute("aria-pressed", String(active));
+  button.setAttribute("aria-label", active
+    ? "Tắt tô sáng từ chưa có trong danh sách"
+    : "Tô sáng từ chưa có trong danh sách");
+
+  $("readerContent").querySelectorAll(".article-word").forEach((word) => {
+    word.classList.toggle("missing-vocab", active && !word.closest(".vocab-word"));
+  });
+}
+
+function clearKaraokeHighlight() {
+	activeKaraokeWord?.classList.remove("karaoke-active");
+	activeKaraokeWord = null;
+}
+
+function stopArticleReading() {
+  articleSpeechRun += 1;
+  articleSpeechActive = false;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  clearKaraokeHighlight();
+  setArticleSpeechButton(false);
+}
+
+function highlightArticleWord(paragraph, charIndex) {
+  const words = paragraph.querySelectorAll(".article-word");
+  let active = null;
+  for (const word of words) {
+    if (Number(word.dataset.start) <= charIndex && Number(word.dataset.end) > charIndex) {
+      active = word;
+      break;
+    }
+  }
+  if (!active) return;
+  activeKaraokeWord?.classList.remove("karaoke-active");
+  activeKaraokeWord = active;
+  active.classList.add("karaoke-active");
+
+  const viewport = $("readerContent");
+  const viewportRect = viewport.getBoundingClientRect();
+  const wordRect = active.getBoundingClientRect();
+  if (wordRect.bottom > viewportRect.bottom - 20) {
+    viewport.scrollTop += wordRect.bottom - viewportRect.bottom + 24;
+  } else if (wordRect.top < viewportRect.top + 20) {
+    viewport.scrollTop -= viewportRect.top + 20 - wordRect.top;
+  }
+}
+
+function toggleArticleReading() {
+  if (articleSpeechActive) {
+    stopArticleReading();
+    return;
+  }
+  if (!("speechSynthesis" in window)) {
+    alert("Trình duyệt này chưa hỗ trợ đọc bài bằng giọng nói.");
+    return;
+  }
+
+  const paragraphs = [...$("readerContent").querySelectorAll("p")]
+    .filter((paragraph) => paragraph.textContent.trim());
+  if (!paragraphs.length) return;
+
+  const run = ++articleSpeechRun;
+  articleSpeechActive = true;
+  setArticleSpeechButton(true);
+  clearKaraokeHighlight();
+  window.speechSynthesis.cancel();
+
+  let paragraphIndex = 0;
+  const speakNextParagraph = () => {
+    if (run !== articleSpeechRun || !articleSpeechActive) return;
+    if (paragraphIndex >= paragraphs.length) {
+      articleSpeechActive = false;
+      clearKaraokeHighlight();
+      setArticleSpeechButton(false);
+      return;
+    }
+
+    const paragraph = paragraphs[paragraphIndex++];
+    const text = paragraph.textContent;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.onstart = () => {
+      const firstWord = paragraph.querySelector(".article-word");
+      if (firstWord) highlightArticleWord(paragraph, Number(firstWord.dataset.start));
+    };
+    utterance.onboundary = (event) => {
+      if (run === articleSpeechRun && articleSpeechActive && Number.isFinite(event.charIndex)) {
+        highlightArticleWord(paragraph, event.charIndex);
+      }
+    };
+    utterance.onend = speakNextParagraph;
+    utterance.onerror = (event) => {
+      if (run !== articleSpeechRun || event.error === "canceled" || event.error === "interrupted") return;
+      stopArticleReading();
+    };
+    window.speechSynthesis.speak(utterance);
+  };
+
+  speakNextParagraph();
+}
+
 function showArticle(article) {
+  stopArticleReading();
   activeArticle = article;
   $("readerTitle").textContent = article.title;
   $("readerContent").replaceChildren();
@@ -879,10 +1094,40 @@ function showArticle(article) {
   const dictionary = buildDictionary();
   const maxPhraseWords = Math.max(1, ...[...dictionary.keys()].map((key) => key.split(" ").length));
   const paragraphs = article.text.split(/\n\s*\n/);
+  let isFirstParagraph = true;
   for (const paragraphText of paragraphs) {
     if (!paragraphText.trim()) continue;
 
     const paragraph = document.createElement("p");
+    if (isFirstParagraph) {
+      const actions = document.createElement("span");
+      actions.className = "article-actions";
+
+      const speakButton = document.createElement("button");
+      speakButton.className = "article-speak";
+      speakButton.id = "articleSpeakButton";
+      speakButton.type = "button";
+      speakButton.setAttribute("aria-label", "Đọc bài bằng giọng nói");
+      speakButton.setAttribute("aria-pressed", "false");
+      speakButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+      speakButton.onclick = toggleArticleReading;
+
+      const missingButton = document.createElement("button");
+      missingButton.className = "article-missing-toggle";
+      missingButton.id = "articleMissingButton";
+      missingButton.type = "button";
+      missingButton.setAttribute("aria-label", "Tô sáng từ chưa có trong danh sách");
+      missingButton.setAttribute("aria-pressed", "false");
+      missingButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg>';
+      missingButton.onclick = (event) => {
+        event.stopPropagation();
+        toggleMissingWordHighlights();
+      };
+
+      actions.append(speakButton, missingButton);
+      paragraph.append(actions);
+      isFirstParagraph = false;
+    }
     const wordMatches = [...paragraphText.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)];
     let textCursor = 0;
 
@@ -905,15 +1150,15 @@ function showArticle(article) {
       if (!bestMatch) continue;
 
       const start = wordMatches[i].index;
-      paragraph.append(document.createTextNode(paragraphText.slice(textCursor, start)));
+      appendKaraokeText(paragraph, paragraphText.slice(textCursor, start), textCursor);
 
       const matchedText = paragraphText.slice(start, bestMatch.end);
       const word = document.createElement("span");
       word.className = "vocab-word";
-      word.textContent = matchedText;
       word.setAttribute("role", "button");
       word.setAttribute("tabindex", "0");
       word.setAttribute("aria-label", `${matchedText}: chạm để xem nghĩa`);
+      appendKaraokeText(word, matchedText, start);
       word.onclick = () => showMeaning(bestMatch.entry, matchedText);
       word.onkeydown = (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
@@ -926,7 +1171,11 @@ function showArticle(article) {
       while (i + 1 < wordMatches.length && wordMatches[i + 1].index < bestMatch.end) i += 1;
     }
 
-    paragraph.append(document.createTextNode(paragraphText.slice(textCursor)));
+    appendKaraokeText(paragraph, paragraphText.slice(textCursor), textCursor);
+
+    if (paragraph.querySelector(".article-actions")) {
+      paragraph.querySelector(".article-word")?.classList.add("reader-opening-word");
+    }
 
     $("readerContent").append(paragraph);
   }
@@ -940,6 +1189,7 @@ function showArticle(article) {
 }
 
 function showArticleList() {
+  stopArticleReading();
   readerPanel.hidden = true;
   readerPanel.classList.remove("reading-only");
   homePanel.hidden = true;
@@ -948,6 +1198,7 @@ function showArticleList() {
 }
 
 function showHome() {
+  stopArticleReading();
   activeArticle = null;
   readerPanel.hidden = true;
   readerPanel.classList.remove("reading-only");

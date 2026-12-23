@@ -302,15 +302,57 @@ body {
   box-shadow: 0 2px 7px #173b4822;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .article-actions {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   margin-right: 6px;
   vertical-align: middle;
   line-height: 1;
+}
+
+.article-speed-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 6;
+  width: 190px;
+  padding: 9px 11px;
+  border: 1px solid #d7e4e7;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #174858;
+  background: #fff;
+  box-shadow: 0 5px 18px #0003;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.article-speed-panel[hidden] {
+  display: none;
+}
+
+.article-speed-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.article-speed-range {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  accent-color: #3f899a;
+  touch-action: pan-x;
 }
 
 .article-speak svg,
@@ -337,6 +379,8 @@ body {
   background: #e8edef;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .article-missing-toggle.is-active {
@@ -659,6 +703,12 @@ let ipaLookupId = 0;
 let articleSpeechRun = 0;
 let articleSpeechActive = false;
 let activeKaraokeWord = null;
+let articleSpeechRate = 1;
+let articleSpeechParagraphs = [];
+let articleSpeechParagraphIndex = 0;
+let articleSpeechCharIndex = 0;
+let speakerHoldTimer = null;
+let speakerHoldTriggered = false;
 const $ = (id) => document.getElementById(id);
 const listPanel = $("listPanel");
 const readerPanel = $("readerPanel");
@@ -909,10 +959,6 @@ function findDictionaryEntry(phrase, dictionary) {
 
   const words = key.split(" ");
   for (let i = 0; i < words.length; i += 1) {
-    if (words[i].endsWith("'s") && words[i].length > 2) {
-      const possessiveEntry = dictionary.get(words[i].slice(0, -2));
-      if (possessiveEntry) return possessiveEntry;
-    }
     for (const baseWord of possibleBaseForms(words[i])) {
       const baseWords = [...words];
       baseWords[i] = baseWord;
@@ -924,7 +970,7 @@ function findDictionaryEntry(phrase, dictionary) {
 }
 
 function showMeaning(entry, spokenText = entry.english) {
-  if (articleSpeechActive) stopArticleReading();
+  const keepArticleReading = articleSpeechActive;
   const popup = $("meaning");
   popup.querySelector("strong").textContent = entry.english;
   $("meaningPartOfSpeech").textContent = entry.partOfSpeech ? `· ${entry.partOfSpeech}` : "";
@@ -936,7 +982,7 @@ function showMeaning(entry, spokenText = entry.english) {
   clearTimeout(meaningTimer);
   meaningTimer = setTimeout(() => popup.classList.remove("show"), 4200);
 
-  if ("speechSynthesis" in window) {
+  if ("speechSynthesis" in window && !keepArticleReading) {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(spokenText);
     utterance.lang = "en-US";
@@ -1051,48 +1097,94 @@ function toggleArticleReading() {
     return;
   }
 
-  const paragraphs = [...$("readerContent").querySelectorAll("p")]
-    .filter((paragraph) => paragraph.textContent.trim());
-  if (!paragraphs.length) return;
+  articleSpeechParagraphs = [...$("readerContent").querySelectorAll("p")]
+    .filter((paragraph) => getParagraphSpeechText(paragraph).trim());
+  if (!articleSpeechParagraphs.length) return;
 
   const run = ++articleSpeechRun;
   articleSpeechActive = true;
+  articleSpeechParagraphIndex = 0;
+  articleSpeechCharIndex = 0;
   setArticleSpeechButton(true);
   clearKaraokeHighlight();
   window.speechSynthesis.cancel();
 
-  let paragraphIndex = 0;
-  const speakNextParagraph = () => {
+  speakArticleParagraph(run);
+}
+
+function speakArticleParagraph(run) {
     if (run !== articleSpeechRun || !articleSpeechActive) return;
-    if (paragraphIndex >= paragraphs.length) {
+    if (articleSpeechParagraphIndex >= articleSpeechParagraphs.length) {
       articleSpeechActive = false;
       clearKaraokeHighlight();
       setArticleSpeechButton(false);
       return;
     }
 
-    const paragraph = paragraphs[paragraphIndex++];
-    const text = paragraph.textContent;
-    const utterance = new SpeechSynthesisUtterance(text);
+    const paragraph = articleSpeechParagraphs[articleSpeechParagraphIndex];
+    const text = getParagraphSpeechText(paragraph);
+    const startOffset = Math.min(articleSpeechCharIndex, text.length);
+    const utterance = new SpeechSynthesisUtterance(text.slice(startOffset));
     utterance.lang = "en-US";
+    utterance.rate = articleSpeechRate;
     utterance.onstart = () => {
-      const firstWord = paragraph.querySelector(".article-word");
-      if (firstWord) highlightArticleWord(paragraph, Number(firstWord.dataset.start));
+      const firstWord = [...paragraph.querySelectorAll(".article-word")]
+        .find((word) => Number(word.dataset.end) > startOffset);
+      if (firstWord) {
+        articleSpeechCharIndex = Number(firstWord.dataset.start);
+        highlightArticleWord(paragraph, articleSpeechCharIndex);
+      }
     };
     utterance.onboundary = (event) => {
       if (run === articleSpeechRun && articleSpeechActive && Number.isFinite(event.charIndex)) {
-        highlightArticleWord(paragraph, event.charIndex);
+        articleSpeechCharIndex = startOffset + event.charIndex;
+        highlightArticleWord(paragraph, articleSpeechCharIndex);
       }
     };
-    utterance.onend = speakNextParagraph;
+    utterance.onend = () => {
+      if (run !== articleSpeechRun || !articleSpeechActive) return;
+      articleSpeechParagraphIndex += 1;
+      articleSpeechCharIndex = 0;
+      speakArticleParagraph(run);
+    };
     utterance.onerror = (event) => {
       if (run !== articleSpeechRun || event.error === "canceled" || event.error === "interrupted") return;
       stopArticleReading();
     };
     window.speechSynthesis.speak(utterance);
-  };
+}
 
-  speakNextParagraph();
+function getParagraphSpeechText(paragraph) {
+  const copy = paragraph.cloneNode(true);
+  copy.querySelector(".article-actions")?.remove();
+  return copy.textContent;
+}
+
+function restartArticleSpeechAtCurrentPosition() {
+  if (!articleSpeechActive) return;
+  const run = ++articleSpeechRun;
+  window.speechSynthesis.cancel();
+  speakArticleParagraph(run);
+}
+
+function toggleArticleSpeedPanel() {
+  const panel = $("articleSpeedPanel");
+  if (panel) panel.hidden = !panel.hidden;
+}
+
+function beginSpeakerHold(event) {
+  if (event.button !== undefined && event.button !== 0) return;
+  clearTimeout(speakerHoldTimer);
+  speakerHoldTriggered = false;
+  speakerHoldTimer = setTimeout(() => {
+    speakerHoldTriggered = true;
+    toggleArticleSpeedPanel();
+  }, 500);
+}
+
+function endSpeakerHold() {
+  clearTimeout(speakerHoldTimer);
+  speakerHoldTimer = null;
 }
 
 function showArticle(article) {
@@ -1120,7 +1212,19 @@ function showArticle(article) {
       speakButton.setAttribute("aria-label", "Đọc bài bằng giọng nói");
       speakButton.setAttribute("aria-pressed", "false");
       speakButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-      speakButton.onclick = toggleArticleReading;
+  speakButton.addEventListener("pointerdown", beginSpeakerHold);
+  speakButton.addEventListener("pointerup", endSpeakerHold);
+  speakButton.addEventListener("pointercancel", endSpeakerHold);
+  speakButton.addEventListener("pointerleave", endSpeakerHold);
+  speakButton.addEventListener("contextmenu", (event) => event.preventDefault());
+  speakButton.onclick = (event) => {
+    if (speakerHoldTriggered) {
+      speakerHoldTriggered = false;
+      event.preventDefault();
+      return;
+    }
+    toggleArticleReading();
+  };
 
       const missingButton = document.createElement("button");
       missingButton.className = "article-missing-toggle";
@@ -1134,7 +1238,38 @@ function showArticle(article) {
         toggleMissingWordHighlights();
       };
 
-      actions.append(speakButton, missingButton);
+      const speedPanel = document.createElement("span");
+      speedPanel.className = "article-speed-panel";
+      speedPanel.id = "articleSpeedPanel";
+      speedPanel.hidden = true;
+      speedPanel.setAttribute("aria-label", "Điều chỉnh tốc độ đọc");
+
+      const speedHeading = document.createElement("span");
+      speedHeading.className = "article-speed-heading";
+      const speedLabel = document.createElement("span");
+      speedLabel.textContent = "Tốc độ đọc";
+      const speedValue = document.createElement("span");
+      speedValue.id = "articleSpeedValue";
+      speedValue.textContent = `${articleSpeechRate.toFixed(1)}×`;
+      speedHeading.append(speedLabel, speedValue);
+
+      const speedRange = document.createElement("input");
+      speedRange.className = "article-speed-range";
+      speedRange.id = "articleSpeedRange";
+      speedRange.type = "range";
+      speedRange.min = "0.6";
+      speedRange.max = "1.6";
+      speedRange.step = "0.1";
+      speedRange.value = String(articleSpeechRate);
+      speedRange.setAttribute("aria-label", "Tốc độ đọc");
+      speedRange.oninput = () => {
+        articleSpeechRate = Number(speedRange.value);
+        speedValue.textContent = `${articleSpeechRate.toFixed(1)}×`;
+      };
+      speedRange.onchange = restartArticleSpeechAtCurrentPosition;
+      speedPanel.append(speedHeading, speedRange);
+
+      actions.append(speakButton, missingButton, speedPanel);
       paragraph.append(actions);
       isFirstParagraph = false;
     }
@@ -1242,6 +1377,14 @@ document.addEventListener("keydown", (event) => {
   } else if (!listPanel.hidden) {
     showHome();
   }
+});
+
+document.addEventListener("pointerdown", (event) => {
+  const panel = $("articleSpeedPanel");
+  const speaker = $("articleSpeakButton");
+  if (!panel || panel.hidden) return;
+  if (panel.contains(event.target) || speaker?.contains(event.target)) return;
+  panel.hidden = true;
 });
 
 databaseReady = openDatabase();

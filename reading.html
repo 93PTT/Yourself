@@ -850,7 +850,7 @@ function formatPartOfSpeech(value) {
 function normalizeDictionaryText(text) {
   return String(text)
     .toLocaleLowerCase("en-US")
-    .replace(/[’]/g, "'")
+    .replace(/[’‘ʼ＇]/g, "'")
     .replace(/[\s-]+/g, " ")
     .trim();
 }
@@ -909,6 +909,10 @@ function findDictionaryEntry(phrase, dictionary) {
 
   const words = key.split(" ");
   for (let i = 0; i < words.length; i += 1) {
+    if (words[i].endsWith("'s") && words[i].length > 2) {
+      const possessiveEntry = dictionary.get(words[i].slice(0, -2));
+      if (possessiveEntry) return possessiveEntry;
+    }
     for (const baseWord of possibleBaseForms(words[i])) {
       const baseWords = [...words];
       baseWords[i] = baseWord;
@@ -960,7 +964,7 @@ async function lookupIPA(english) {
 }
 
 function appendKaraokeText(parent, text, startOffset) {
-  const matches = [...text.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)];
+  const matches = [...text.matchAll(/[A-Za-z]+(?:['’‘ʼ＇][A-Za-z]+)*/g)];
   let cursor = 0;
   for (const match of matches) {
     const start = match.index;
@@ -1134,7 +1138,7 @@ function showArticle(article) {
       paragraph.append(actions);
       isFirstParagraph = false;
     }
-    const wordMatches = [...paragraphText.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)];
+    const wordMatches = [...paragraphText.matchAll(/[A-Za-z]+(?:['’‘ʼ＇][A-Za-z]+)*/g)];
     let textCursor = 0;
 
     for (let i = 0; i < wordMatches.length; i += 1) {
